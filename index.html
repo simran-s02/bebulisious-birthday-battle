@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -32,6 +33,7 @@ button{border:0;border-radius:12px;padding:12px 17px;margin:6px;font-weight:bold
 #overlayBox{width:min(620px,100%);padding:28px 18px;border:2px solid #ffe66d;border-radius:24px;background:linear-gradient(145deg,#33205b,#130d2a);box-shadow:0 0 40px #ffb52e88}
 #overlayBox h1{font-size:clamp(27px,7vw,44px)}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:11}
+#attackHint{color:#ffe66d;font-size:13px;min-height:18px}
 </style>
 </head>
 <body>
@@ -64,9 +66,10 @@ button{border:0;border-radius:12px;padding:12px 17px;margin:6px;font-weight:bold
   <button onpointerdown="setDirection('left',true)" onpointerup="setDirection('left',false)" onpointerleave="setDirection('left',false)">⬅️</button>
   <button onpointerdown="setDirection('down',true)" onpointerup="setDirection('down',false)" onpointerleave="setDirection('down',false)">⬇️</button>
   <button onpointerdown="setDirection('right',true)" onpointerup="setDirection('right',false)" onpointerleave="setDirection('right',false)">➡️</button>
-  <button onclick="specialAttack()">🎂 BIRTHDAY BURST</button>
+  <button onclick="specialAttack()" id="specialButton">🐉 CYBER DRAGON BLAST</button>
  </div>
- <p class="small">Keyboard: Arrow keys or WASD · Space for special attack</p>
+ <p id="attackHint">Cyber Dragoon signature attack: a powerful cyber shockwave.</p>
+ <p class="small">Keyboard: Arrow keys or WASD · Space for your Beyblade's special attack</p>
  <button onclick="toggleSound()" id="soundButton">🔊 Sound ON</button>
 </section>
 
@@ -83,13 +86,13 @@ button{border:0;border-radius:12px;padding:12px 17px;margin:6px;font-weight:bold
 
 <script>
 const beyblades=[
- {name:"Cyber Dragoon",symbol:"🐉",color:"#a65cff",accent:"#42eaff",description:"The ultimate cyber warrior!",power:1.2},
- {name:"Dragoon",symbol:"🌪️",color:"#3e9dff",accent:"#a8e8ff",description:"A legendary wind-powered blader!",power:1.1},
- {name:"Storm Pegasus",symbol:"🪽",color:"#55d8ff",accent:"#ffffff",description:"Fast, fearless and full of energy!",power:1.15},
- {name:"Lightning L-Drago",symbol:"🐲",color:"#ff426f",accent:"#ffd65c",description:"A fierce dragon with explosive power!",power:1.2},
- {name:"Dranzer",symbol:"🔥",color:"#ff684a",accent:"#ffe56a",description:"A fiery champion!",power:1.05},
- {name:"Driger",symbol:"🐯",color:"#f3c64c",accent:"#fff3ad",description:"Sharp, swift and unstoppable!",power:1.08},
- {name:"Draciel",symbol:"🐢",color:"#50d5b1",accent:"#d4fff1",description:"A mighty defensive powerhouse!",power:1}
+ {name:"Cyber Dragoon",symbol:"🐉",color:"#a65cff",accent:"#42eaff",description:"The ultimate cyber warrior!",power:1.2,attack:"CYBER DRAGON BLAST",hint:"A powerful cyber shockwave damages and launches the rival."},
+ {name:"Dragoon",symbol:"🌪️",color:"#3e9dff",accent:"#a8e8ff",description:"A legendary wind-powered blader!",power:1.1,attack:"TORNADO ATTACK",hint:"A spinning wind vortex strikes repeatedly and pushes the rival away."},
+ {name:"Storm Pegasus",symbol:"🪽",color:"#55d8ff",accent:"#ffffff",description:"Fast, fearless and full of energy!",power:1.15,attack:"METEOR DASH",hint:"A comet-powered dash gives Sonu a speed boost and slams the rival."},
+ {name:"Lightning L-Drago",symbol:"🐲",color:"#ff426f",accent:"#ffd65c",description:"A fierce dragon with explosive power!",power:1.2,attack:"DRAGON EMPEROR DRAIN",hint:"Steals rival energy and converts it into energy for Sonu."},
+ {name:"Dranzer",symbol:"🔥",color:"#ff684a",accent:"#ffe56a",description:"A fiery champion!",power:1.05,attack:"PHOENIX FLAME BURST",hint:"A blazing strike scorches the rival with damage over time."},
+ {name:"Driger",symbol:"🐯",color:"#f3c64c",accent:"#fff3ad",description:"Sharp, swift and unstoppable!",power:1.08,attack:"TIGER CLAW FURY",hint:"Three rapid claw strikes hit the rival in quick succession."},
+ {name:"Draciel",symbol:"🐢",color:"#50d5b1",accent:"#d4fff1",description:"A mighty defensive powerhouse!",power:1,attack:"AQUA SHIELD",hint:"Creates a protective water barrier that reduces collision damage."}
 ];
 const arenas=[
  {name:"Cyber Arena",emoji:"💜",description:"Angular neon circuit stadium with glowing digital lanes.",bg:"#07152c",line:"#42eaff",shape:"cyber"},
@@ -163,20 +166,51 @@ function buildArenas(){
  });
 }
 buildChoices();buildArenas();
-function audio(){if(!soundOn)return null;try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();return audioCtx}catch(e){return null}}
-function tone(freq,duration,type="sine",volume=.07){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(freq,a.currentTime);g.gain.setValueAtTime(volume,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+duration);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+duration)}
-function launchSound(){tone(180,.25,"sawtooth");setTimeout(()=>tone(420,.3,"triangle"),100)}
-function hitSound(){tone(100,.12,"square",.08);tone(240,.15,"triangle",.04)}
-function specialSound(){tone(250,.35,"sawtooth");setTimeout(()=>tone(650,.4),100);setTimeout(()=>tone(900,.3,"triangle"),220)}
-function victorySound(){[440,554,659,880].forEach((n,i)=>setTimeout(()=>tone(n,.5,"triangle"),i*180))}
-function toggleSound(){soundOn=!soundOn;document.getElementById("soundButton").textContent=soundOn?"🔊 Sound ON":"🔇 Sound OFF";if(soundOn)tone(550,.15)}
+
+// Real audio files (CC0). No oscillator-generated beeps or synthesized tones.
+const SFX = {
+ spin: "https://sfxmint.com/dl/spin-02.mp3",
+ cyber: "https://sfxmint.com/dl/energy-burst-01.mp3",
+ dragoon: "https://sfxmint.com/dl/ambience-wind-71.mp3",
+ pegasus: "https://sfxmint.com/dl/meteor-01.mp3",
+ ldrago: "https://sfxmint.com/dl/energy-burst-10.mp3",
+ dranzer: "https://sfxmint.com/dl/meteor-10.mp3",
+ driger: "https://sfxmint.com/dl/ambience-wind-71.mp3",
+ draciel: "https://sfxmint.com/dl/magic-scifi-shield-54.mp3",
+ impact: "https://sfxmint.com/dl/energy-burst-04.mp3",
+ gift: "https://sfxmint.com/dl/magic-sparkle-01.mp3",
+ victory: "https://sfxmint.com/dl/energy-burst-03.mp3"
+};
+const audioCache = {};
+function playSfx(key, volume=0.72){
+ if(!soundOn)return;
+ const url=SFX[key]; if(!url)return;
+ try{
+  let base=audioCache[key];
+  if(!base){base=new Audio(url);base.preload="auto";audioCache[key]=base;}
+  const clip=base.cloneNode();clip.volume=volume;
+  const promise=clip.play();if(promise&&promise.catch)promise.catch(()=>{});
+ }catch(e){}
+}
+function launchSound(){playSfx("spin",.65)}
+function hitSound(){playSfx("impact",.38)}
+function signatureSound(index){
+ const keys=["cyber","dragoon","pegasus","ldrago","dranzer","driger","draciel"];
+ playSfx(keys[index]||"cyber",.82);
+}
+function victorySound(){playSfx("victory",.75)}
+function toggleSound(){
+ soundOn=!soundOn;
+ document.getElementById("soundButton").textContent=soundOn?"🔊 Sound ON":"🔇 Sound OFF";
+}
 function setComment(t){document.getElementById("commentary").textContent=t}
 function startBattle(){
- audio();document.getElementById("selection").classList.add("hidden");document.getElementById("battle").classList.remove("hidden");
+ document.getElementById("selection").classList.add("hidden");document.getElementById("battle").classList.remove("hidden");
  const b=beyblades[selected];
  player={x:320,y:280,vx:3.2,vy:-1.5,angle:0,energy:125,bey:b,flash:0};
  rival={x:580,y:280,vx:-2.8,vy:1.7,angle:0,energy:100,bey:{name:"Shadow Challenger",color:"#ff477b",accent:"#ffbd62",power:1},flash:0};
- elapsed=0;giftTimer=0;lastComment=0;specialReady=true;particles=[];effects=[];gifts=[];keys={up:false,down:false,left:false,right:false};
+ elapsed=0;giftTimer=0;lastComment=0;specialReady=true;particles=[];effects=[];gifts=[];keys={up:false,down:false,left:false,right:false};player.shieldTimer=0;rival.burnTimer=0;
+ document.getElementById("specialButton").textContent="✨ "+b.attack;document.getElementById("attackHint").textContent=b.hint;document.getElementById("specialButton").disabled=false;
  updateStats();document.getElementById("timer").textContent="02:00";setComment("🎂 BIRTHDAY BONUS ACTIVATED! LET IT RIP!");
  launchSound();running=true;lastTime=performance.now();cancelAnimationFrame(animationId);animationId=requestAnimationFrame(loop);
 }
@@ -185,14 +219,33 @@ window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup",
 window.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k==="arrowup"||k==="w")keys.up=false;if(k==="arrowdown"||k==="s")keys.down=false;if(k==="arrowleft"||k==="a")keys.left=false;if(k==="arrowright"||k==="d")keys.right=false});
 window.addEventListener("blur",()=>{keys={up:false,down:false,left:false,right:false}});
 function specialAttack(){
- if(!running||!specialReady)return;specialReady=false;rival.energy=Math.max(0,rival.energy-13*player.bey.power);
- const dx=rival.x-player.x,dy=rival.y-player.y,d=Math.hypot(dx,dy)||1;rival.vx+=dx/d*6;rival.vy+=dy/d*6;rival.flash=1;
- effects.push({x:player.x,y:player.y,r:12,alpha:1,color:"#ffe66d"});for(let i=0;i<35;i++)particles.push(makeParticle(player.x,player.y,player.bey.accent));
- setComment("🎂 BIRTHDAY BURST! SONU UNLEASHES A POWERFUL ATTACK!");specialSound();updateStats();setTimeout(()=>specialReady=true,3000);
+ if(!running||!specialReady)return;
+ specialReady=false;const b=player.bey,dx=rival.x-player.x,dy=rival.y-player.y,d=Math.hypot(dx,dy)||1,nx=dx/d,ny=dy/d;
+ const damage=(amount)=>{rival.energy=Math.max(0,rival.energy-amount*b.power);rival.flash=1};
+ const burst=(color,radius=90)=>{effects.push({x:player.x,y:player.y,r:12,alpha:1,color});for(let i=0;i<38;i++)particles.push(makeParticle(player.x,player.y,color));};
+ if(selected===0){
+  damage(19);rival.vx+=nx*8;rival.vy+=ny*8;burst("#42eaff",120);setComment("🐉 CYBER DRAGON BLAST! A DIGITAL SHOCKWAVE ROCKS THE ARENA!");
+ }else if(selected===1){
+  for(let i=0;i<3;i++){damage(6);rival.vx+=nx*(2.2+i*.4);rival.vy+=ny*(2.2+i*.4);effects.push({x:rival.x,y:rival.y,r:18+i*12,alpha:.85,color:"#a8e8ff"})}
+  for(let i=0;i<32;i++)particles.push(makeParticle(player.x,player.y,"#a8e8ff"));setComment("🌪️ TORNADO ATTACK! THREE WIND STRIKES!");
+ }else if(selected===2){
+  damage(17);player.vx-=nx*5;player.vy-=ny*5;rival.vx+=nx*9;rival.vy+=ny*9;burst("#ffffff",105);setComment("☄️ METEOR DASH! PEGASUS CHARGES LIKE A COMET!");
+ }else if(selected===3){
+  const stolen=Math.min(15,Math.max(0,rival.energy));rival.energy-=stolen;player.energy=Math.min(150,player.energy+stolen*.8);rival.vx+=nx*5;rival.vy+=ny*5;burst("#ff426f",100);setComment("🐲 DRAGON EMPEROR DRAIN! SONU STEALS THE RIVAL'S ENERGY!");
+ }else if(selected===4){
+  damage(10);rival.burnTimer=4;effects.push({x:rival.x,y:rival.y,r:28,alpha:1,color:"#ff684a"});for(let i=0;i<30;i++)particles.push(makeParticle(rival.x,rival.y,"#ff9b32"));setComment("🔥 PHOENIX FLAME BURST! THE RIVAL IS BURNING!");
+ }else if(selected===5){
+  for(let i=0;i<3;i++){damage(6);rival.vx+=nx*3.5;rival.vy+=ny*3.5;effects.push({x:rival.x,y:rival.y,r:15+i*9,alpha:1,color:"#fff3ad"})}
+  for(let i=0;i<30;i++)particles.push(makeParticle(rival.x,rival.y,"#f3c64c"));setComment("🐯 TIGER CLAW FURY! THREE LIGHTNING-FAST HITS!");
+ }else{
+  player.shieldTimer=6;burst("#50d5b1",100);setComment("🐢 AQUA SHIELD! SONU IS PROTECTED FROM COLLISION DAMAGE!");
+ }
+ signatureSound(selected);updateStats();document.getElementById("specialButton").textContent="⏳ RECHARGING...";document.getElementById("specialButton").disabled=true;
+ setTimeout(()=>{specialReady=true;if(running){document.getElementById("specialButton").textContent="✨ "+player.bey.attack;document.getElementById("specialButton").disabled=false}},3000);
 }
 function makeParticle(x,y,color){const a=Math.random()*Math.PI*2,s=2+Math.random()*6;return{x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:40+Math.random()*25,color}}
 function spawnGift(){const a=Math.random()*Math.PI*2,r=70+Math.random()*125;gifts.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,life:900});setComment("🎁 BIRTHDAY GIFT! SONU, GO COLLECT IT!")}
-function collectGift(){for(let i=gifts.length-1;i>=0;i--){const g=gifts[i];if(Math.hypot(player.x-g.x,player.y-g.y)<48){player.energy=Math.min(150,player.energy+18);gifts.splice(i,1);for(let n=0;n<22;n++)particles.push(makeParticle(player.x,player.y,"#ffe66d"));tone(700,.2,"triangle");setTimeout(()=>tone(950,.25,"triangle"),120);setComment("🎉 SONU COLLECTED A BIRTHDAY GIFT! +18 ENERGY!");updateStats()}}}
+function collectGift(){for(let i=gifts.length-1;i>=0;i--){const g=gifts[i];if(Math.hypot(player.x-g.x,player.y-g.y)<48){player.energy=Math.min(150,player.energy+18);gifts.splice(i,1);for(let n=0;n<22;n++)particles.push(makeParticle(player.x,player.y,"#ffe66d"));playSfx("gift",.65);setComment("🎉 SONU COLLECTED A BIRTHDAY GIFT! +18 ENERGY!");updateStats()}}}
 function arenaLimit(x,y){
  const dx=x-cx,dy=y-cy;
  if(selectedArena===0)return Math.max(Math.abs(dx)/285,Math.abs(dy)/205);
@@ -217,7 +270,7 @@ function updatePlayer(dt){const a=.39*dt*player.bey.power;if(keys.up)player.vy-=
 function updateRival(dt){const dx=player.x-rival.x,dy=player.y-rival.y,d=Math.hypot(dx,dy)||1;rival.vx+=dx/d*.09*dt;rival.vy+=dy/d*.09*dt;updateTop(rival,dt)}
 function collide(){
  const dx=rival.x-player.x,dy=rival.y-player.y,d=Math.hypot(dx,dy)||1;
- if(d<61){const nx=dx/d,ny=dy/d,o=61-d;player.x-=nx*o/2;player.y-=ny*o/2;rival.x+=nx*o/2;rival.y+=ny*o/2;player.vx-=nx*3.4;player.vy-=ny*3.4;rival.vx+=nx*3.4;rival.vy+=ny*3.4;player.energy=Math.max(0,player.energy-.25);rival.energy=Math.max(0,rival.energy-.85*player.bey.power);player.flash=1;rival.flash=1;hitSound();for(let i=0;i<10;i++)particles.push(makeParticle((player.x+rival.x)/2,(player.y+rival.y)/2,"#ffe66d"));if(performance.now()-lastComment>3500){setComment("💥 POWER CLASH! BOTH BLADERS ARE FIGHTING BACK!");lastComment=performance.now()}updateStats()}
+ if(d<61){const nx=dx/d,ny=dy/d,o=61-d;player.x-=nx*o/2;player.y-=ny*o/2;rival.x+=nx*o/2;rival.y+=ny*o/2;player.vx-=nx*3.4;player.vy-=ny*3.4;rival.vx+=nx*3.4;rival.vy+=ny*3.4;player.energy=Math.max(0,player.energy-(player.shieldTimer>0?.06:.25));rival.energy=Math.max(0,rival.energy-.85*player.bey.power);player.flash=1;rival.flash=1;hitSound();for(let i=0;i<10;i++)particles.push(makeParticle((player.x+rival.x)/2,(player.y+rival.y)/2,"#ffe66d"));if(performance.now()-lastComment>3500){setComment("💥 POWER CLASH! BOTH BLADERS ARE FIGHTING BACK!");lastComment=performance.now()}updateStats()}
 }
 function updateStats(){document.getElementById("playerFill").style.width=Math.min(100,player.energy/150*100)+"%";document.getElementById("rivalFill").style.width=rival.energy+"%";document.getElementById("playerEnergy").textContent="Energy: "+Math.round(player.energy);document.getElementById("rivalEnergy").textContent="Energy: "+Math.round(rival.energy);document.getElementById("playerName").textContent=player.bey.name.toUpperCase()+" · SONU"}
 function drawArena(){
@@ -226,6 +279,7 @@ function drawArena(){
  drawTop(player);drawTop(rival);
 }
 function drawTop(t){
+ if(t===player&&player.shieldTimer>0){ctx.save();ctx.beginPath();ctx.arc(t.x,t.y,57+Math.sin(performance.now()/90)*4,0,Math.PI*2);ctx.strokeStyle="#50d5b1";ctx.lineWidth=6;ctx.shadowColor="#50d5b1";ctx.shadowBlur=22;ctx.stroke();ctx.restore()}
  ctx.save();ctx.translate(t.x,t.y);ctx.rotate(t.angle);ctx.shadowBlur=t.flash?30:16;ctx.shadowColor=t.bey.color;ctx.fillStyle=t.bey.color;ctx.strokeStyle=t.bey.accent;ctx.lineWidth=5;ctx.beginPath();
  for(let i=0;i<12;i++){const a=i*Math.PI/6,r=i%2===0?39:28,x=Math.cos(a)*r,y=Math.sin(a)*r;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}
  ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.beginPath();ctx.arc(0,0,21,0,Math.PI*2);ctx.fillStyle=t.bey.accent;ctx.fill();ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.restore();
@@ -236,7 +290,7 @@ function drawEffects(dt){
 }
 function formatTime(n){const s=Math.max(0,Math.ceil(n));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
 function loop(now){
- if(!running)return;const dt=Math.min((now-lastTime)/16.67,2);lastTime=now;elapsed+=dt/60;
+ if(!running)return;const dt=Math.min((now-lastTime)/16.67,2);lastTime=now;elapsed+=dt/60;if(player&&player.shieldTimer>0)player.shieldTimer=Math.max(0,player.shieldTimer-dt/60);if(rival&&rival.burnTimer>0){rival.burnTimer=Math.max(0,rival.burnTimer-dt/60);rival.energy=Math.max(0,rival.energy-.55*dt/60)}
  updatePlayer(dt);updateRival(dt);collide();giftTimer+=dt;if(giftTimer>480){giftTimer=0;spawnGift()}
  gifts.forEach(g=>g.life-=dt);gifts=gifts.filter(g=>g.life>0);collectGift();
  player.energy=Math.max(0,player.energy-.035*dt/60);rival.energy=Math.max(0,rival.energy-.12*dt/60);
