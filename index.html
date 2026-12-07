@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Bebulisious Birthday Battle</title>
 
 <style>
@@ -14,67 +15,172 @@
 body {
     margin: 0;
     min-height: 100vh;
+    padding: 25px 15px;
     font-family: Arial, sans-serif;
-    color: white;
     text-align: center;
+    color: white;
     background:
         radial-gradient(circle at top, #46206f, #130b25 65%, #080611);
-    padding: 25px 15px;
 }
 
 h1 {
     color: #ffd166;
-    text-shadow: 0 0 15px #ff9d00;
+    text-shadow: 0 0 15px #ff9d00, 0 0 30px #ff6b00;
     font-size: clamp(25px, 5vw, 40px);
+    margin-bottom: 12px;
 }
 
 .subtitle {
     color: #e5d5ff;
     font-size: 16px;
+    line-height: 1.6;
 }
+
+/* BATTLE ARENA */
 
 .arena {
     position: relative;
-    max-width: 650px;
-    height: 310px;
-    margin: 25px auto;
-    border: 5px solid #a855f7;
+    max-width: 700px;
+    height: 350px;
+    margin: 35px auto;
+    border: 5px solid #bd68ff;
     border-radius: 50%;
-    background: radial-gradient(ellipse, #482078, #170c2c 70%);
-    box-shadow: 0 0 25px #a855f7, inset 0 0 30px #000;
+    background:
+        radial-gradient(ellipse, #6632a0 0%, #32134f 48%, #130a25 75%);
+    box-shadow:
+        0 0 18px #bd68ff,
+        0 0 45px #7628c5,
+        inset 0 0 35px #000;
     display: flex;
     align-items: center;
     justify-content: space-around;
     overflow: hidden;
 }
 
+.arena::before {
+    content: "";
+    position: absolute;
+    width: 85%;
+    height: 75%;
+    border: 2px solid #e6b5ff66;
+    border-radius: 50%;
+    box-shadow: 0 0 20px #d58aff88;
+}
+
+.arena::after {
+    content: "";
+    position: absolute;
+    width: 65%;
+    height: 55%;
+    border: 2px dashed #ffffff44;
+    border-radius: 50%;
+}
+
+.blader {
+    z-index: 2;
+    width: 42%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 17px;
+    font-size: 16px;
+    text-shadow: 0 0 10px currentColor;
+}
+
+/* CUSTOM BEYBLADES */
+
 .top {
-    font-size: 75px;
-    animation: spin 1s linear infinite;
+    position: relative;
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    animation: spin 1.2s linear infinite;
     filter: drop-shadow(0 0 15px currentColor);
 }
 
-.sonu {
-    color: #ffb52e;
+.top::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+        #fff3a0,
+        #ff7a00,
+        #8c2600,
+        #ffd700,
+        #fff3a0
+    );
+    border: 5px solid #ffe7a3;
+    box-shadow:
+        inset 0 0 12px #fff,
+        0 0 18px #ffae00;
 }
 
-.rival {
-    color: #49c8ff;
-    animation-direction: reverse;
+.top::after {
+    content: "";
+    position: absolute;
+    inset: 25px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        #fff8cf,
+        #ffb000 45%,
+        #8c3100
+    );
+    border: 4px solid #fff0a0;
+    box-shadow: 0 0 15px #ffdf55;
+}
+
+/* CHALLENGER DESIGN */
+
+.top.rival::before {
+    background: conic-gradient(
+        #d9f7ff,
+        #00bfff,
+        #123e9a,
+        #9cecff,
+        #d9f7ff
+    );
+    border-color: #b8f1ff;
+    box-shadow:
+        inset 0 0 12px #fff,
+        0 0 18px #00c8ff;
+}
+
+.top.rival::after {
+    background: radial-gradient(
+        circle,
+        #fff,
+        #47d9ff 45%,
+        #064c9b
+    );
+    border-color: #b8f1ff;
+    box-shadow: 0 0 15px #35cfff;
 }
 
 @keyframes spin {
-    from { transform: rotate(0deg) scale(1); }
-    50% { transform: rotate(180deg) scale(1.2); }
-    to { transform: rotate(360deg) scale(1); }
+    from {
+        transform: rotate(0deg) scale(1);
+    }
+    50% {
+        transform: rotate(180deg) scale(1.12);
+    }
+    to {
+        transform: rotate(360deg) scale(1);
+    }
 }
 
 .vs {
+    z-index: 3;
     font-size: 32px;
-    font-weight: bold;
-    color: #fff;
-    text-shadow: 0 0 12px #ff3d81;
+    font-weight: 900;
+    color: white;
+    text-shadow:
+        0 0 12px #ff3d81,
+        0 0 25px #ff3d81;
 }
+
+/* ENERGY BARS */
 
 .stats {
     max-width: 600px;
@@ -87,6 +193,7 @@ h1 {
 .stat {
     text-align: left;
     font-weight: bold;
+    font-size: 14px;
 }
 
 .bar {
@@ -95,7 +202,7 @@ h1 {
     border-radius: 20px;
     overflow: hidden;
     margin-top: 8px;
-    border: 1px solid #fff5;
+    border: 1px solid #ffffff55;
 }
 
 .fill {
@@ -107,11 +214,15 @@ h1 {
 
 #sonuBar {
     background: linear-gradient(90deg, #ff8c00, #ffe066);
+    box-shadow: 0 0 10px #ffb52e;
 }
 
 #rivalBar {
     background: linear-gradient(90deg, #008cff, #63e4ff);
+    box-shadow: 0 0 10px #35cfff;
 }
+
+/* BUTTONS */
 
 button {
     padding: 14px 23px;
@@ -124,11 +235,12 @@ button {
     color: #1b1030;
     background: linear-gradient(135deg, #ffd166, #ff9f1c);
     box-shadow: 0 0 15px #ffb52e88;
-    transition: transform .2s;
+    transition: transform .2s, box-shadow .2s;
 }
 
 button:hover {
     transform: scale(1.06);
+    box-shadow: 0 0 25px #ffd166;
 }
 
 button:disabled {
@@ -150,9 +262,15 @@ button:disabled {
 }
 
 @keyframes glow {
-    from { box-shadow: 0 0 10px #ffcf33; }
-    to { box-shadow: 0 0 30px #ffcf33; }
+    from {
+        box-shadow: 0 0 10px #ffcf33;
+    }
+    to {
+        box-shadow: 0 0 30px #ffcf33;
+    }
 }
+
+/* GAME MESSAGE */
 
 #message {
     min-height: 55px;
@@ -164,6 +282,8 @@ button:disabled {
     line-height: 1.5;
 }
 
+/* VICTORY SCREEN */
+
 #result {
     display: none;
     max-width: 650px;
@@ -171,19 +291,92 @@ button:disabled {
     padding: 25px;
     border: 2px solid #ffd166;
     border-radius: 20px;
-    background: #2c1749;
-    box-shadow: 0 0 30px #ffb52e66;
+    background: linear-gradient(145deg, #482078, #211039);
+    box-shadow:
+        0 0 30px #ffb52e66,
+        inset 0 0 20px #ffffff0d;
+    animation: victory .8s ease-out;
+}
+
+@keyframes victory {
+    from {
+        opacity: 0;
+        transform: scale(.75);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 #result h2 {
     color: #ffd166;
     font-size: 30px;
+    text-shadow: 0 0 15px #ff9d00;
+}
+
+.trophy {
+    font-size: 65px;
+    animation: trophy 1.5s infinite alternate;
+}
+
+@keyframes trophy {
+    from {
+        transform: rotate(-8deg) scale(1);
+    }
+    to {
+        transform: rotate(8deg) scale(1.15);
+    }
 }
 
 footer {
     margin-top: 30px;
     color: #c8b5e8;
     font-size: 13px;
+}
+
+/* MOBILE DESIGN */
+
+@media (max-width: 500px) {
+    .arena {
+        height: 260px;
+        margin: 25px auto;
+    }
+
+    .top {
+        width: 75px;
+        height: 75px;
+    }
+
+    .top::after {
+        inset: 18px;
+    }
+
+    .blader {
+        font-size: 12px;
+        gap: 12px;
+    }
+
+    .vs {
+        font-size: 23px;
+    }
+
+    .stats {
+        gap: 12px;
+    }
+
+    .stat {
+        font-size: 12px;
+    }
+
+    button {
+        padding: 12px 17px;
+        font-size: 13px;
+    }
+
+    #result h2 {
+        font-size: 24px;
+    }
 }
 </style>
 </head>
@@ -197,21 +390,30 @@ Jaan Beba, a special battle awaits you, Blader!<br>
 Are you ready for your birthday adventure? ❤️
 </p>
 
+<!-- BATTLE ARENA -->
+
 <div class="arena">
-    <div>
-        <div class="top sonu" id="sonuTop">🌀</div>
+
+    <div class="blader">
+        <div class="top sonu" id="sonuTop"></div>
         <strong>SONU 👑</strong>
+        <span style="color:#ffd166">BIRTHDAY BLADE</span>
     </div>
 
     <div class="vs">VS</div>
 
-    <div>
-        <div class="top rival" id="rivalTop">🌀</div>
+    <div class="blader">
+        <div class="top rival" id="rivalTop"></div>
         <strong>CHALLENGER ⚡</strong>
+        <span style="color:#75dcff">THE RIVAL</span>
     </div>
+
 </div>
 
+<!-- ENERGY BARS -->
+
 <div class="stats">
+
     <div class="stat">
         SONU'S ENERGY ❤️
         <div class="bar">
@@ -227,37 +429,58 @@ Are you ready for your birthday adventure? ❤️
         </div>
         <span id="rivalScore">100</span>%
     </div>
+
 </div>
 
 <p id="message">
 Your birthday battle is waiting, Champion! 🎉
 </p>
 
+<!-- GAME CONTROLS -->
+
 <div id="controls">
+
     <button id="launchBtn" onclick="launchBattle()">
         LET IT RIP! ⚡
     </button>
 
     <div id="battleButtons" style="display:none">
-        <button onclick="attack()">ATTACK ⚔️</button>
-        <button onclick="defend()">DEFEND 🛡️</button>
+
+        <button onclick="attack()">
+            ATTACK ⚔️
+        </button>
+
+        <button onclick="defend()">
+            DEFEND 🛡️
+        </button>
+
         <button id="specialBtn" onclick="specialAttack()">
             ULTIMATE BIRTHDAY ATTACK! 🔥
         </button>
+
     </div>
+
 </div>
 
+<!-- GUARANTEED VICTORY -->
+
 <div id="result">
+
     <h2>🏆 SONU IS THE ULTIMATE BLADER! 🏆</h2>
-    <p>
-        HAPPY BIRTHDAY, JAAN BEBA! ❤️
-    </p>
+
+    <p>HAPPY BIRTHDAY, JAAN BEBA! ❤️</p>
+
     <p>
         No challenger can defeat the Birthday Champion.
         Your power is legendary! 👑
     </p>
-    <div style="font-size:65px">🎂 🏆 👑 🎉</div>
-    <button onclick="playAgain()">PLAY AGAIN 🔄</button>
+
+    <div class="trophy">🎂 🏆 👑 🎉</div>
+
+    <button onclick="playAgain()">
+        PLAY AGAIN 🔄
+    </button>
+
 </div>
 
 <footer>
@@ -265,6 +488,7 @@ Made with lots of love, just for Sonu ❤️
 </footer>
 
 <script>
+
 let sonu = 100;
 let rival = 100;
 let turn = 0;
@@ -276,55 +500,69 @@ const message = document.getElementById("message");
 const specialBtn = document.getElementById("specialBtn");
 
 function updateBars() {
+
     document.getElementById("sonuBar").style.width = sonu + "%";
     document.getElementById("rivalBar").style.width = rival + "%";
 
     document.getElementById("sonuScore").textContent = sonu;
     document.getElementById("rivalScore").textContent = rival;
+
 }
 
 function launchBattle() {
+
     active = true;
 
     document.getElementById("launchBtn").style.display = "none";
+
     document.getElementById("battleButtons").style.display = "block";
 
     message.textContent =
         "🔥 THE BATTLE BEGINS! SONU, SHOW THEM YOUR POWER!";
+
 }
 
 function opponentTurn() {
+
     if (!active) return;
 
     let damage = Math.floor(Math.random() * 13) + 8;
+
     sonu = Math.max(0, sonu - damage);
 
     message.textContent =
         "⚡ The challenger attacks! But Sonu is not giving up!";
 
-    // Secret birthday protection:
-    // Sonu can never be eliminated by the challenger.
+    // SECRET BIRTHDAY PROTECTION
+
     if (sonu <= 35 && !birthdayBoostUsed) {
+
         birthdayBoostUsed = true;
         sonu = 75;
 
         message.textContent =
             "✨ SECRET BIRTHDAY POWER ACTIVATED! SONU'S ENERGY IS RESTORED! ✨";
+
     }
+
+    // SONU CAN NEVER BE ELIMINATED
 
     if (sonu <= 0) {
         sonu = 65;
     }
 
     updateBars();
+
 }
 
 function attack() {
+
     if (!active) return;
 
     turn++;
 
     let damage = Math.floor(Math.random() * 19) + 15;
+
     rival = Math.max(0, rival - damage);
 
     message.textContent =
@@ -333,15 +571,20 @@ function attack() {
     updateBars();
 
     if (rival <= 0) {
+
         finishBattle();
         return;
+
     }
 
     opponentTurn();
+
     unlockSpecial();
+
 }
 
 function defend() {
+
     if (!active) return;
 
     turn++;
@@ -352,21 +595,30 @@ function defend() {
         "🛡️ SONU DEFENDS! His energy is getting stronger!";
 
     opponentTurn();
+
     updateBars();
+
     unlockSpecial();
+
 }
 
 function unlockSpecial() {
+
     if (turn >= 3 && !specialUnlocked) {
+
         specialUnlocked = true;
+
         specialBtn.style.display = "inline-block";
 
         message.textContent =
             "🔥 SONU'S ULTIMATE BIRTHDAY POWER IS UNLOCKED! FINISH THE BATTLE!";
+
     }
+
 }
 
 function specialAttack() {
+
     if (!active) return;
 
     active = false;
@@ -380,28 +632,35 @@ function specialAttack() {
         "🌟 BIRTHDAY POWER UNLEASHED! THE CHALLENGER IS DEFEATED!";
 
     setTimeout(finishBattle, 1200);
+
 }
 
 function finishBattle() {
+
     active = false;
 
-    // Guaranteed birthday victory.
+    // GUARANTEED BIRTHDAY VICTORY
+
     sonu = Math.max(sonu, 80);
     rival = 0;
 
     updateBars();
 
     document.getElementById("battleButtons").style.display = "none";
+
     document.getElementById("result").style.display = "block";
 
     message.textContent =
         "🏆 THE BATTLE IS OVER! SONU IS THE BIRTHDAY CHAMPION!";
+
 }
 
 function playAgain() {
+
     sonu = 100;
     rival = 100;
     turn = 0;
+
     active = false;
     specialUnlocked = false;
     birthdayBoostUsed = false;
@@ -409,13 +668,18 @@ function playAgain() {
     updateBars();
 
     specialBtn.style.display = "none";
+
     document.getElementById("result").style.display = "none";
+
     document.getElementById("battleButtons").style.display = "none";
+
     document.getElementById("launchBtn").style.display = "inline-block";
 
     message.textContent =
         "Your birthday battle is waiting, Champion! 🎉";
+
 }
+
 </script>
 
 </body>
