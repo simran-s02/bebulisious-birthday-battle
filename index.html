@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,6 +16,7 @@ button{border:0;border-radius:12px;padding:12px 17px;margin:6px;font-weight:bold
 .choice,.arenaChoice{padding:12px;border:2px solid #49366e;border-radius:14px;background:#211839;color:white;cursor:pointer}
 .choice.selected,.arenaChoice.selected{border-color:#ffe66d;box-shadow:0 0 15px #ffe66d88}
 .symbol{font-size:30px;display:block;margin-bottom:7px}
+.beyPhoto{width:100%;height:92px;object-fit:contain;display:block;margin:0 auto 7px;border-radius:8px;background:#140e26;padding:4px}
 .arenaPreview{width:100%;height:auto;display:block;border-radius:9px;margin-bottom:8px;background:#100b20}
 .stats{display:flex;justify-content:space-around;gap:10px;flex-wrap:wrap}
 .stat{flex:1;min-width:125px;background:#251a3e;padding:12px;border-radius:12px}
@@ -86,14 +86,24 @@ button{border:0;border-radius:12px;padding:12px 17px;margin:6px;font-weight:bold
 
 <script>
 const beyblades=[
- {name:"Cyber Dragoon",symbol:"🐉",color:"#a65cff",accent:"#42eaff",description:"The ultimate cyber warrior!",power:1.2,attack:"CYBER DRAGON BLAST",hint:"A powerful cyber shockwave damages and launches the rival."},
- {name:"Dragoon",symbol:"🌪️",color:"#3e9dff",accent:"#a8e8ff",description:"A legendary wind-powered blader!",power:1.1,attack:"TORNADO ATTACK",hint:"A spinning wind vortex strikes repeatedly and pushes the rival away."},
- {name:"Storm Pegasus",symbol:"🪽",color:"#55d8ff",accent:"#ffffff",description:"Fast, fearless and full of energy!",power:1.15,attack:"METEOR DASH",hint:"A comet-powered dash gives Sonu a speed boost and slams the rival."},
- {name:"Lightning L-Drago",symbol:"🐲",color:"#ff426f",accent:"#ffd65c",description:"A fierce dragon with explosive power!",power:1.2,attack:"DRAGON EMPEROR DRAIN",hint:"Steals rival energy and converts it into energy for Sonu."},
- {name:"Dranzer",symbol:"🔥",color:"#ff684a",accent:"#ffe56a",description:"A fiery champion!",power:1.05,attack:"PHOENIX FLAME BURST",hint:"A blazing strike scorches the rival with damage over time."},
- {name:"Driger",symbol:"🐯",color:"#f3c64c",accent:"#fff3ad",description:"Sharp, swift and unstoppable!",power:1.08,attack:"TIGER CLAW FURY",hint:"Three rapid claw strikes hit the rival in quick succession."},
- {name:"Draciel",symbol:"🐢",color:"#50d5b1",accent:"#d4fff1",description:"A mighty defensive powerhouse!",power:1,attack:"AQUA SHIELD",hint:"Creates a protective water barrier that reduces collision damage."}
+ {name:"Cyber Dragoon",symbol:"🐉",photo:"https://static.wikia.nocookie.net/beyblade/images/9/9e/Cyber_Dragoon_Beyblade.jpg",color:"#a65cff",accent:"#42eaff",description:"The ultimate cyber warrior!",power:1.2,attack:"CYBER DRAGON BLAST",hint:"A powerful cyber shockwave damages and launches the rival."},
+ {name:"Dragoon",symbol:"🌪️",photo:"https://static.wikia.nocookie.net/beyblade/images/2/26/Dragoon_Grip_Attacker_Beyblade.jpg",color:"#3e9dff",accent:"#a8e8ff",description:"A legendary wind-powered blader!",power:1.1,attack:"TORNADO ATTACK",hint:"A spinning wind vortex strikes repeatedly and pushes the rival away."},
+ {name:"Storm Pegasus",symbol:"🪽",photo:"https://static.wikia.nocookie.net/beyblade/images/3/3e/Storm_Pegasus_105RF_Beyblade.jpg",color:"#55d8ff",accent:"#ffffff",description:"Fast, fearless and full of energy!",power:1.15,attack:"METEOR DASH",hint:"A comet-powered dash gives Sonu a speed boost and slams the rival."},
+ {name:"Lightning L-Drago",symbol:"🐲",photo:"https://static.wikia.nocookie.net/beyblade/images/7/7c/Lightning_L-Drago_100HF_Beyblade.jpg",color:"#ff426f",accent:"#ffd65c",description:"A fierce dragon with explosive power!",power:1.2,attack:"DRAGON EMPEROR DRAIN",hint:"Steals rival energy and converts it into energy for Sonu."},
+ {name:"Dranzer",symbol:"🔥",photo:"https://static.wikia.nocookie.net/beyblade/images/b/b4/Dranzer_S_Beyblade.jpg",color:"#ff684a",accent:"#ffe56a",description:"A fiery champion!",power:1.05,attack:"PHOENIX FLAME BURST",hint:"A blazing strike scorches the rival with damage over time."},
+ {name:"Driger",symbol:"🐯",photo:"https://static.wikia.nocookie.net/beyblade/images/5/5c/Driger_S_Beyblade.jpg",color:"#f3c64c",accent:"#fff3ad",description:"Sharp, swift and unstoppable!",power:1.08,attack:"TIGER CLAW FURY",hint:"Three rapid claw strikes hit the rival in quick succession."},
+ {name:"Draciel",symbol:"🐢",photo:"https://static.wikia.nocookie.net/beyblade/images/8/86/Draciel_S_Beyblade.jpg",color:"#50d5b1",accent:"#d4fff1",description:"A mighty defensive powerhouse!",power:1,attack:"AQUA SHIELD",hint:"Creates a protective water barrier that reduces collision damage."}
 ];
+const beyImages=beyblades.map(b=>{
+ const img=new Image();
+ img.crossOrigin="anonymous";
+ img.loaded=false;
+ img.failed=false;
+ img.onload=()=>{img.loaded=true};
+ img.onerror=()=>{img.failed=true};
+ img.src=b.photo;
+ return img;
+});
 const arenas=[
  {name:"Cyber Arena",emoji:"💜",description:"Angular neon circuit stadium with glowing digital lanes.",bg:"#07152c",line:"#42eaff",shape:"cyber"},
  {name:"Fire Arena",emoji:"🔥",description:"Jagged volcanic battle pit surrounded by molten lava.",bg:"#32100c",line:"#ff684a",shape:"fire"},
@@ -110,7 +120,20 @@ function buildChoices(){
  const box=document.getElementById("choices");box.innerHTML="";
  beyblades.forEach((b,i)=>{
   const el=document.createElement("div");el.className="choice"+(i===selected?" selected":"");
-  el.innerHTML=`<span class="symbol">${b.symbol}</span><strong>${b.name}</strong>`;
+  const img=document.createElement("img");
+  img.className="beyPhoto";
+  img.src=b.photo;
+  img.alt=b.name;
+  img.onerror=()=>{
+   const fb=document.createElement("span");
+   fb.className="symbol";
+   fb.textContent=b.symbol;
+   img.replaceWith(fb);
+  };
+  const label=document.createElement("strong");
+  label.textContent=b.name;
+  el.appendChild(img);
+  el.appendChild(label);
   el.onclick=()=>{selected=i;buildChoices();document.getElementById("selectedDescription").textContent=b.name+" — "+b.description};
   box.appendChild(el);
  });
@@ -207,7 +230,7 @@ function setComment(t){document.getElementById("commentary").textContent=t}
 function startBattle(){
  document.getElementById("selection").classList.add("hidden");document.getElementById("battle").classList.remove("hidden");
  const b=beyblades[selected];
- player={x:320,y:280,vx:3.2,vy:-1.5,angle:0,energy:125,bey:b,flash:0};
+ player={x:320,y:280,vx:3.2,vy:-1.5,angle:0,energy:125,bey:b,img:beyImages[selected],flash:0};
  rival={x:580,y:280,vx:-2.8,vy:1.7,angle:0,energy:100,bey:{name:"Shadow Challenger",color:"#ff477b",accent:"#ffbd62",power:1},flash:0};
  elapsed=0;giftTimer=0;lastComment=0;specialReady=true;particles=[];effects=[];gifts=[];keys={up:false,down:false,left:false,right:false};player.shieldTimer=0;rival.burnTimer=0;
  document.getElementById("specialButton").textContent="✨ "+b.attack;document.getElementById("attackHint").textContent=b.hint;document.getElementById("specialButton").disabled=false;
@@ -280,6 +303,32 @@ function drawArena(){
 }
 function drawTop(t){
  if(t===player&&player.shieldTimer>0){ctx.save();ctx.beginPath();ctx.arc(t.x,t.y,57+Math.sin(performance.now()/90)*4,0,Math.PI*2);ctx.strokeStyle="#50d5b1";ctx.lineWidth=6;ctx.shadowColor="#50d5b1";ctx.shadowBlur=22;ctx.stroke();ctx.restore()}
+ if(t===player&&t.img&&t.img.complete&&t.img.loaded&&!t.img.failed){
+  ctx.save();
+  ctx.translate(t.x,t.y);
+  ctx.rotate(t.angle);
+  ctx.shadowBlur=t.flash?30:16;
+  ctx.shadowColor=t.bey.color;
+  ctx.beginPath();
+  ctx.arc(0,0,39,0,Math.PI*2);
+  ctx.fillStyle="#140e26";
+  ctx.fill();
+  ctx.clip();
+  const iw=t.img.naturalWidth||1,ih=t.img.naturalHeight||1;
+  const scale=Math.max(78/iw,78/ih);
+  const dw=iw*scale,dh=ih*scale;
+  ctx.drawImage(t.img,-dw/2,-dh/2,dw,dh);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(t.x,t.y);
+  ctx.beginPath();
+  ctx.arc(0,0,39,0,Math.PI*2);
+  ctx.strokeStyle=t.flash?"#ffffff":t.bey.accent;
+  ctx.lineWidth=4;
+  ctx.stroke();
+  ctx.restore();
+  return;
+ }
  ctx.save();ctx.translate(t.x,t.y);ctx.rotate(t.angle);ctx.shadowBlur=t.flash?30:16;ctx.shadowColor=t.bey.color;ctx.fillStyle=t.bey.color;ctx.strokeStyle=t.bey.accent;ctx.lineWidth=5;ctx.beginPath();
  for(let i=0;i<12;i++){const a=i*Math.PI/6,r=i%2===0?39:28,x=Math.cos(a)*r,y=Math.sin(a)*r;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}
  ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.beginPath();ctx.arc(0,0,21,0,Math.PI*2);ctx.fillStyle=t.bey.accent;ctx.fill();ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.restore();
