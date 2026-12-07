@@ -1,1 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bebulisious Birthday Battle</title>
 
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle, #302060, #09051c);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .game {
+      padding: 30px 20px;
+      max-width: 600px;
+    }
+
+    h1 {
+      color: #ffcf40;
+      font-size: clamp(32px, 8vw, 52px);
+      text-shadow: 0 0 20px #ff6b00;
+    }
+
+    .blade {
+      font-size: 100px;
+      animation: spin 4s linear infinite;
+      margin: 25px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    p {
+      font-size: 19px;
+      line-height: 1.6;
+    }
+
+    button {
+      background: linear-gradient(45deg, #ff4b2b, #ffb700);
+      color: white;
+      border: none;
+      padding: 16px 35px;
+      border-radius: 40px;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 20px #ff7900;
+      margin-top: 20px;
+    }
+
+    button:hover {
+      transform: scale(1.08);
+    }
+
+    #message {
+      color: #ffcf40;
+      font-size: 22px;
+      font-weight: bold;
+      margin-top: 25px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="game">
+    <h1>🎂 SONU BEBULISIOUS BIRTHDAY BATTLE 🎂</h1>
+
+    <div class="blade">🌀</div>
+
+    <p>
+      Jaan Beba, a special battle awaits you, Blader!<br>
+      Are you ready for your birthday adventure, hmn?
+    </p>
+
+    <button onclick="startGame()">LET IT RIP! ⚡</button>
+
+    <div id="message"></div>
+  </div>
+
+  <script>
+    function startGame() {
+      document.getElementById("message").innerHTML =
+        "🔥 THE BATTLE BEGINS! HAPPY BIRTHDAY, CHAMPION! ❤️";
+    }
+  </script>
+</body>
+</html>
