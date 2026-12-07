@@ -5,705 +5,546 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bebulisious Birthday Battle</title>
-
 <style>
-* { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    min-height: 100vh;
-    padding: 25px 15px;
-    font-family: Arial, sans-serif;
-    text-align: center;
-    color: white;
-    background: radial-gradient(circle at top, #46206f, #130b25 65%, #080611);
-    overflow-x: hidden;
+*{box-sizing:border-box}
+body{
+  margin:0;padding:20px;min-height:100vh;
+  background:radial-gradient(circle at top,#39205f,#10091f 70%);
+  color:white;font-family:Arial,sans-serif;text-align:center;
 }
-
-h1 {
-    color: #ffd166;
-    text-shadow: 0 0 15px #ff9d00, 0 0 30px #ff6b00;
-    font-size: clamp(25px, 5vw, 40px);
+h1{color:#ffd76b;text-shadow:0 0 15px #ff9f32;margin:8px 0}
+.subtitle{color:#eadbff;margin:8px 0 18px}
+.game{max-width:960px;margin:auto}
+.hud{
+ display:flex;justify-content:space-between;gap:12px;
+ margin:12px auto;max-width:900px;
 }
-
-.subtitle { color: #e5d5ff; line-height: 1.6; }
-
-.arena {
-    position: relative;
-    max-width: 700px;
-    height: 350px;
-    margin: 35px auto;
-    border: 5px solid #bd68ff;
-    border-radius: 50%;
-    background: radial-gradient(ellipse, #6632a0, #32134f 48%, #130a25 75%);
-    box-shadow: 0 0 18px #bd68ff, 0 0 45px #7628c5, inset 0 0 35px #000;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    overflow: hidden;
+.player{width:48%;background:#211638;border:1px solid #684b91;
+ border-radius:12px;padding:10px}
+.player strong{display:block;margin-bottom:8px}
+.bar{height:13px;background:#493b58;border-radius:20px;overflow:hidden}
+.fill{height:100%;width:100%;transition:width .15s}
+#sonuBar{background:linear-gradient(90deg,#ff9d25,#ffe66b)}
+#rivalBar{background:linear-gradient(90deg,#2196ff,#8ce5ff)}
+canvas{
+ display:block;width:100%;height:auto;max-width:900px;
+ margin:auto;border:3px solid #a77bdb;border-radius:18px;
+ background:#160e29;box-shadow:0 0 30px #8c42d4;
+ touch-action:none;
 }
-
-.arena::before {
-    content: "";
-    position: absolute;
-    width: 85%;
-    height: 75%;
-    border: 2px solid #e6b5ff66;
-    border-radius: 50%;
-    box-shadow: 0 0 20px #d58aff88;
+.status{min-height:32px;margin:12px;font-weight:bold;color:#ffe58a}
+.controls{max-width:900px;margin:12px auto}
+button{
+ border:0;border-radius:12px;padding:13px 18px;margin:5px;
+ font-weight:bold;font-size:15px;cursor:pointer;color:#20102f;
+ background:linear-gradient(135deg,#ffe58a,#ff9c35);
+ box-shadow:0 4px 0 #a85c1d;
 }
-
-.arena::after {
-    content: "";
-    position: absolute;
-    width: 65%;
-    height: 55%;
-    border: 2px dashed #ffffff44;
-    border-radius: 50%;
+button:active{transform:translateY(3px);box-shadow:none}
+button:disabled{opacity:.45;cursor:not-allowed}
+#attackBtn{background:linear-gradient(135deg,#fff0a6,#ffb000)}
+#startBtn{font-size:18px;padding:15px 30px}
+.pad{display:grid;grid-template-columns:repeat(3,58px);gap:7px;
+ justify-content:center;margin:12px auto}
+.pad button{margin:0;padding:13px 5px;background:#d9c5ff}
+.pad .empty{visibility:hidden}
+.hint{font-size:13px;color:#c9b7e8;line-height:1.6}
+.overlay{
+ position:fixed;inset:0;background:#10091feF;display:none;
+ align-items:center;justify-content:center;padding:20px;z-index:5;
 }
-
-.blader {
-    z-index: 2;
-    width: 42%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 17px;
-    font-size: 16px;
-    text-shadow: 0 0 10px currentColor;
+.overlayBox{
+ max-width:500px;background:#281841;border:2px solid #ffd76b;
+ border-radius:22px;padding:30px;box-shadow:0 0 35px #ffb52e;
 }
-
-.top {
-    position: relative;
-    width: 105px;
-    height: 105px;
-    border-radius: 50%;
-    animation: spin 1.2s linear infinite;
-    filter: drop-shadow(0 0 15px currentColor);
-}
-
-.top::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: conic-gradient(#fff3a0, #ff7a00, #8c2600, #ffd700, #fff3a0);
-    border: 5px solid #ffe7a3;
-    box-shadow: inset 0 0 12px #fff, 0 0 18px #ffae00;
-}
-
-.top::after {
-    content: "";
-    position: absolute;
-    inset: 25px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #fff8cf, #ffb000 45%, #8c3100);
-    border: 4px solid #fff0a0;
-    box-shadow: 0 0 15px #ffdf55;
-}
-
-.top.rival::before {
-    background: conic-gradient(#d9f7ff, #00bfff, #123e9a, #9cecff, #d9f7ff);
-    border-color: #b8f1ff;
-    box-shadow: inset 0 0 12px #fff, 0 0 18px #00c8ff;
-}
-
-.top.rival::after {
-    background: radial-gradient(circle, #fff, #47d9ff 45%, #064c9b);
-    border-color: #b8f1ff;
-    box-shadow: 0 0 15px #35cfff;
-}
-
-@keyframes spin {
-    from { transform: rotate(0deg) scale(1); }
-    50% { transform: rotate(180deg) scale(1.12); }
-    to { transform: rotate(360deg) scale(1); }
-}
-
-/* BATTLE MOVEMENTS */
-
-.top.attack-sonu {
-    animation: attackSonu .65s ease-in-out;
-}
-
-.top.attack-rival {
-    animation: attackRival .65s ease-in-out;
-}
-
-@keyframes attackSonu {
-    0% { transform: translateX(0) rotate(0) scale(1); }
-    45% { transform: translateX(100px) rotate(500deg) scale(1.4); }
-    100% { transform: translateX(0) rotate(900deg) scale(1); }
-}
-
-@keyframes attackRival {
-    0% { transform: translateX(0) rotate(0) scale(1); }
-    45% { transform: translateX(-100px) rotate(-500deg) scale(1.4); }
-    100% { transform: translateX(0) rotate(-900deg) scale(1); }
-}
-
-.vs {
-    z-index: 3;
-    font-size: 32px;
-    font-weight: 900;
-    color: white;
-    text-shadow: 0 0 12px #ff3d81, 0 0 25px #ff3d81;
-}
-
-.arena.shake {
-    animation: shake .35s;
-}
-
-@keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    20% { transform: translateX(-9px); }
-    40% { transform: translateX(9px); }
-    60% { transform: translateX(-6px); }
-    80% { transform: translateX(6px); }
-}
-
-.flash {
-    position: absolute;
-    inset: 0;
-    z-index: 4;
-    background: white;
-    opacity: 0;
-    pointer-events: none;
-}
-
-.flash.active {
-    animation: flashEffect .35s;
-}
-
-@keyframes flashEffect {
-    0% { opacity: .9; }
-    100% { opacity: 0; }
-}
-
-/* ENERGY SPARKS */
-
-.spark {
-    position: absolute;
-    z-index: 5;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #ffe66d;
-    box-shadow: 0 0 12px #ffdf40, 0 0 25px #ff8c00;
-    pointer-events: none;
-    animation: sparkFly .8s ease-out forwards;
-}
-
-@keyframes sparkFly {
-    from {
-        opacity: 1;
-        transform: translate(0, 0) scale(1.5);
-    }
-    to {
-        opacity: 0;
-        transform: translate(var(--x), var(--y)) scale(0);
-    }
-}
-
-/* SPECIAL ATTACK */
-
-.special-mode {
-    animation: specialGlow 1s infinite alternate;
-}
-
-@keyframes specialGlow {
-    from { box-shadow: 0 0 20px #ffb52e; }
-    to { box-shadow: 0 0 65px #fff176, 0 0 100px #ff5e62; }
-}
-
-.stats {
-    max-width: 600px;
-    margin: auto;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-}
-
-.stat { text-align: left; font-weight: bold; font-size: 14px; }
-
-.bar {
-    height: 17px;
-    background: #39294c;
-    border-radius: 20px;
-    overflow: hidden;
-    margin-top: 8px;
-    border: 1px solid #ffffff55;
-}
-
-.fill {
-    height: 100%;
-    width: 100%;
-    transition: width .4s;
-    border-radius: 20px;
-}
-
-#sonuBar {
-    background: linear-gradient(90deg, #ff8c00, #ffe066);
-}
-
-#rivalBar {
-    background: linear-gradient(90deg, #008cff, #63e4ff);
-}
-
-button {
-    padding: 14px 23px;
-    margin: 8px;
-    border: none;
-    border-radius: 30px;
-    font-weight: bold;
-    font-size: 15px;
-    cursor: pointer;
-    color: #1b1030;
-    background: linear-gradient(135deg, #ffd166, #ff9f1c);
-    box-shadow: 0 0 15px #ffb52e88;
-    transition: transform .2s;
-}
-
-button:hover {
-    transform: scale(1.06);
-    box-shadow: 0 0 25px #ffd166;
-}
-
-#launchBtn {
-    background: linear-gradient(135deg, #ff65a3, #ffb52e);
-    font-size: 19px;
-}
-
-#specialBtn {
-    display: none;
-    background: linear-gradient(135deg, #fff176, #ff5e62);
-    animation: glow 1s infinite alternate;
-}
-
-@keyframes glow {
-    from { box-shadow: 0 0 10px #ffcf33; }
-    to { box-shadow: 0 0 30px #ffcf33; }
-}
-
-#message {
-    min-height: 55px;
-    max-width: 650px;
-    margin: 20px auto;
-    color: #ffe8a3;
-    font-size: 18px;
-    font-weight: bold;
-    line-height: 1.5;
-}
-
-#result {
-    display: none;
-    max-width: 650px;
-    margin: 25px auto;
-    padding: 25px;
-    border: 2px solid #ffd166;
-    border-radius: 20px;
-    background: linear-gradient(145deg, #482078, #211039);
-    box-shadow: 0 0 30px #ffb52e66;
-    animation: victory .8s ease-out;
-}
-
-#result h2 {
-    color: #ffd166;
-    font-size: 30px;
-    text-shadow: 0 0 15px #ff9d00;
-}
-
-.trophy {
-    font-size: 65px;
-    animation: trophy 1.5s infinite alternate;
-}
-
-@keyframes trophy {
-    from { transform: rotate(-8deg) scale(1); }
-    to { transform: rotate(8deg) scale(1.15); }
-}
-
-@keyframes victory {
-    from { opacity: 0; transform: scale(.75); }
-    to { opacity: 1; transform: scale(1); }
-}
-
-/* CONFETTI */
-
-.confetti {
-    position: fixed;
-    z-index: 20;
-    top: -15px;
-    width: 10px;
-    height: 15px;
-    pointer-events: none;
-    animation: confettiFall 3s linear forwards;
-}
-
-@keyframes confettiFall {
-    to {
-        transform: translateY(110vh) rotate(900deg);
-        opacity: 0;
-    }
-}
-
-footer {
-    margin-top: 30px;
-    color: #c8b5e8;
-    font-size: 13px;
-}
-
-@media (max-width: 500px) {
-    .arena { height: 260px; }
-    .top { width: 75px; height: 75px; }
-    .top::after { inset: 18px; }
-    .blader { font-size: 12px; gap: 12px; }
-    .vs { font-size: 23px; }
-    .stats { gap: 12px; }
-    .stat { font-size: 12px; }
-    button { padding: 12px 17px; font-size: 13px; }
-    #result h2 { font-size: 24px; }
+.overlay h2{font-size:30px;color:#ffdf78}
+@media(max-width:600px){
+ body{padding:10px}
+ h1{font-size:23px}
+ .hud{gap:6px}
+ .player{padding:8px;font-size:13px}
+ button{font-size:13px;padding:12px}
 }
 </style>
 </head>
-
 <body>
+<div class="game">
+ <h1>🎂 SONU BEBULISIOUS BIRTHDAY BATTLE 🎂</h1>
+ <p class="subtitle">Jaan Beba, a special battle awaits you, Blader! Are you ready?</p>
 
-<h1>🎂 SONU BEBULISIOUS BIRTHDAY BATTLE 🎂</h1>
+ <div class="hud">
+  <div class="player">
+   <strong>👑 SONU — BIRTHDAY BLADER</strong>
+   <div class="bar"><div class="fill" id="sonuBar"></div></div>
+   <small id="sonuEnergy">Spin energy: 100%</small>
+  </div>
+  <div class="player">
+   <strong>⚡ CHALLENGER</strong>
+   <div class="bar"><div class="fill" id="rivalBar"></div></div>
+   <small id="rivalEnergy">Spin energy: 100%</small>
+  </div>
+ </div>
 
-<p class="subtitle">
-Jaan Beba, a special battle awaits you, Blader!<br>
-Are you ready for your birthday adventure? ❤️
-</p>
+ <canvas id="arena" width="900" height="560"></canvas>
+ <div class="status" id="status">Ready, Blader? Click LET IT RIP!</div>
 
-<div class="arena" id="arena">
+ <div class="controls">
+  <button id="startBtn" onclick="startGame()">🚀 LET IT RIP!</button>
+  <button id="attackBtn" onclick="specialAttack()" disabled>🌟 SONU SPECIAL ATTACK</button>
+  <button onclick="restartGame()">↻ RESTART</button>
+ </div>
 
-    <div class="flash" id="flash"></div>
-
-    <div class="blader">
-        <div class="top sonu" id="sonuTop"></div>
-        <strong>SONU 👑</strong>
-        <span style="color:#ffd166">BIRTHDAY BLADE</span>
-    </div>
-
-    <div class="vs">VS</div>
-
-    <div class="blader">
-        <div class="top rival" id="rivalTop"></div>
-        <strong>CHALLENGER ⚡</strong>
-        <span style="color:#75dcff">THE RIVAL</span>
-    </div>
-
+ <div class="pad">
+  <button class="empty"> </button>
+  <button data-key="up">⬆️</button>
+  <button class="empty"> </button>
+  <button data-key="left">⬅️</button>
+  <button data-key="down">⬇️</button>
+  <button data-key="right">➡️</button>
+ </div>
+ <p class="hint">
+  Keyboard: Arrow keys or WASD to move · SPACE for Special Attack<br>
+  Mobile: Use the direction buttons and Special Attack button.
+ </p>
 </div>
 
-<div class="stats">
-
-    <div class="stat">
-        SONU'S ENERGY ❤️
-        <div class="bar">
-            <div class="fill" id="sonuBar"></div>
-        </div>
-        <span id="sonuScore">100</span>%
-    </div>
-
-    <div class="stat">
-        CHALLENGER'S ENERGY 💙
-        <div class="bar">
-            <div class="fill" id="rivalBar"></div>
-        </div>
-        <span id="rivalScore">100</span>%
-    </div>
-
+<div class="overlay" id="victory">
+ <div class="overlayBox">
+  <h2>🏆 SONU WINS! 🏆</h2>
+  <p style="font-size:20px">The Birthday Blader is UNBEATABLE!</p>
+  <p>All hail the champion! 🎂👑✨</p>
+  <button onclick="restartGame()">BATTLE AGAIN!</button>
+ </div>
 </div>
-
-<p id="message">
-Your birthday battle is waiting, Champion! 🎉
-</p>
-
-<div id="controls">
-
-    <button id="launchBtn" onclick="launchBattle()">
-        LET IT RIP! ⚡
-    </button>
-
-    <div id="battleButtons" style="display:none">
-
-        <button onclick="attack()">ATTACK ⚔️</button>
-
-        <button onclick="defend()">DEFEND 🛡️</button>
-
-        <button id="specialBtn" onclick="specialAttack()">
-            ULTIMATE BIRTHDAY ATTACK! 🔥
-        </button>
-
-    </div>
-
-</div>
-
-<div id="result">
-
-    <h2>🏆 SONU IS THE ULTIMATE BLADER! 🏆</h2>
-
-    <p>HAPPY BIRTHDAY, JAAN BEBA! ❤️</p>
-
-    <p>
-        No challenger can defeat the Birthday Champion.
-        Your power is legendary! 👑
-    </p>
-
-    <div class="trophy">🎂 🏆 👑 🎉</div>
-
-    <button onclick="playAgain()">PLAY AGAIN 🔄</button>
-
-</div>
-
-<footer>
-Made with lots of love, just for Sonu ❤️
-</footer>
 
 <script>
-let sonu = 100;
-let rival = 100;
-let turn = 0;
-let active = false;
-let specialUnlocked = false;
-let birthdayBoostUsed = false;
-let finishTimer = null;
+const canvas = document.getElementById("arena");
+const ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
 
-const message = document.getElementById("message");
-const arena = document.getElementById("arena");
-const specialBtn = document.getElementById("specialBtn");
+const keys = {};
+let running = false;
+let finished = false;
+let launchTime = 0;
+let elapsed = 0;
+let lastTime = 0;
+let attackCooldown = 0;
+let attackFlash = 0;
+let shake = 0;
+let particles = [];
+let message = "Ready, Blader? Click LET IT RIP!";
+let messageTimer = 0;
 
-function updateBars() {
-    document.getElementById("sonuBar").style.width = sonu + "%";
-    document.getElementById("rivalBar").style.width = rival + "%";
+const sonu = {
+ x:300,y:270,vx:0,vy:0,angle:0,spin:18,
+ energy:100,radius:35,color:"#ffb52e",name:"SONU"
+};
+const rival = {
+ x:600,y:270,vx:0,vy:0,angle:0,spin:19,
+ energy:100,radius:33,color:"#38aaff",name:"RIVAL"
+};
 
-    document.getElementById("sonuScore").textContent = sonu;
-    document.getElementById("rivalScore").textContent = rival;
+function setMessage(text){
+ message=text;
+ messageTimer=2;
+ document.getElementById("status").textContent=text;
 }
 
-function animateBattle() {
-    const sonuTop = document.getElementById("sonuTop");
-    const rivalTop = document.getElementById("rivalTop");
-    const flash = document.getElementById("flash");
-
-    sonuTop.classList.remove("attack-sonu");
-    rivalTop.classList.remove("attack-rival");
-    arena.classList.remove("shake");
-    flash.classList.remove("active");
-
-    void arena.offsetWidth;
-
-    sonuTop.classList.add("attack-sonu");
-    rivalTop.classList.add("attack-rival");
-    arena.classList.add("shake");
-    flash.classList.add("active");
-
-    createSparks();
+function resetTops(){
+ Object.assign(sonu,{x:300,y:270,vx:0,vy:0,angle:0,spin:18,energy:100});
+ Object.assign(rival,{x:600,y:270,vx:0,vy:0,angle:0,spin:19,energy:100});
+ particles=[];
+ elapsed=0;
+ attackCooldown=0;
+ attackFlash=0;
+ shake=0;
+ finished=false;
+ running=false;
+ document.getElementById("victory").style.display="none";
+ document.getElementById("startBtn").disabled=false;
+ document.getElementById("attackBtn").disabled=true;
+ updateHUD();
+ draw();
 }
 
-function createSparks() {
-    for (let i = 0; i < 18; i++) {
-        const spark = document.createElement("div");
-
-        spark.className = "spark";
-
-        spark.style.left = (40 + Math.random() * 20) + "%";
-        spark.style.top = (35 + Math.random() * 30) + "%";
-
-        spark.style.setProperty("--x", (Math.random() * 250 - 125) + "px");
-        spark.style.setProperty("--y", (Math.random() * 200 - 100) + "px");
-
-        arena.appendChild(spark);
-
-        setTimeout(() => spark.remove(), 900);
-    }
+function restartGame(){
+ resetTops();
+ setMessage("Ready for another battle? LET IT RIP!");
 }
 
-function createConfetti() {
-    const symbols = ["✨", "🎉", "⭐", "💛", "🎊"];
-
-    for (let i = 0; i < 65; i++) {
-        const piece = document.createElement("div");
-
-        piece.className = "confetti";
-        piece.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-
-        piece.style.left = Math.random() * 100 + "vw";
-        piece.style.animationDelay = Math.random() * 1.5 + "s";
-        piece.style.fontSize = (12 + Math.random() * 18) + "px";
-
-        document.body.appendChild(piece);
-
-        setTimeout(() => piece.remove(), 5000);
-    }
+function startGame(){
+ if(running)return;
+ resetTops();
+ running=true;
+ launchTime=1.5;
+ lastTime=0;
+ sonu.vx=190;
+ rival.vx=-190;
+ sonu.vy=-35;
+ rival.vy=35;
+ document.getElementById("startBtn").disabled=true;
+ document.getElementById("attackBtn").disabled=false;
+ setMessage("3... 2... 1... LET IT RIP!!!");
+ requestAnimationFrame(gameLoop);
 }
 
-function launchBattle() {
-    active = true;
+function specialAttack(){
+ if(!running || finished || attackCooldown>0)return;
 
-    document.getElementById("launchBtn").style.display = "none";
-    document.getElementById("battleButtons").style.display = "block";
+ attackCooldown=3;
+ attackFlash=.55;
+ const dx=rival.x-sonu.x;
+ const dy=rival.y-sonu.y;
+ const d=Math.hypot(dx,dy)||1;
+ const nx=dx/d, ny=dy/d;
 
-    message.textContent =
-        "🔥 THE BATTLE BEGINS! SONU, SHOW THEM YOUR POWER!";
+ sonu.vx+=nx*560;
+ sonu.vy+=ny*560;
+ rival.vx-=nx*250;
+ rival.vy-=ny*250;
 
-    createSparks();
+ rival.energy=Math.max(0,rival.energy-17);
+ sonu.energy=Math.min(100,sonu.energy+5);
+ burst(sonu.x,sonu.y,"#ffd94d",32);
+ burst(rival.x,rival.y,"#fff2a6",25);
+ shake=13;
+ setMessage("🌟 SONU'S BIRTHDAY BLAST!!!");
+ updateHUD();
 }
 
-function opponentTurn() {
-    if (!active) return;
-
-    const damage = Math.floor(Math.random() * 13) + 8;
-
-    sonu = Math.max(0, sonu - damage);
-
-    message.textContent =
-        "⚡ The challenger attacks! Sonu is fighting back!";
-
-    if (sonu <= 35 && !birthdayBoostUsed) {
-        birthdayBoostUsed = true;
-        sonu = 75;
-
-        message.textContent =
-            "✨ SECRET BIRTHDAY POWER ACTIVATED! SONU'S ENERGY IS RESTORED! ✨";
-
-        createSparks();
-    }
-
-    if (sonu <= 0) {
-        sonu = 65;
-    }
-
-    updateBars();
+function updateHUD(){
+ document.getElementById("sonuBar").style.width=sonu.energy+"%";
+ document.getElementById("rivalBar").style.width=rival.energy+"%";
+ document.getElementById("sonuEnergy").textContent="Spin energy: "+Math.ceil(sonu.energy)+"%";
+ document.getElementById("rivalEnergy").textContent="Spin energy: "+Math.ceil(rival.energy)+"%";
 }
 
-function attack() {
-    if (!active) return;
-
-    turn++;
-
-    animateBattle();
-
-    const damage = Math.floor(Math.random() * 19) + 15;
-
-    rival = Math.max(0, rival - damage);
-
-    message.textContent =
-        "⚔️ SONU ATTACKS! The challenger loses " + damage + " energy!";
-
-    updateBars();
-
-    if (rival <= 0) {
-        finishBattle();
-        return;
-    }
-
-    opponentTurn();
-    unlockSpecial();
+function burst(x,y,color,count){
+ for(let i=0;i<count;i++){
+  const a=Math.random()*Math.PI*2;
+  const speed=60+Math.random()*330;
+  particles.push({
+   x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,
+   life:.35+Math.random()*.55,max:.9,
+   size:2+Math.random()*5,color
+  });
+ }
 }
 
-function defend() {
-    if (!active) return;
+function moveTop(top,dt){
+ top.x+=top.vx*dt;
+ top.y+=top.vy*dt;
 
-    turn++;
+ const friction=Math.pow(.985,dt*60);
+ top.vx*=friction;
+ top.vy*=friction;
+ top.angle+=top.spin*dt;
 
-    animateBattle();
+ const cx=W/2, cy=H/2;
+ const rx=365, ry=215;
+ const dx=(top.x-cx)/rx;
+ const dy=(top.y-cy)/ry;
+ const boundary=Math.sqrt(dx*dx+dy*dy);
 
-    sonu = Math.min(100, sonu + 20);
-
-    message.textContent =
-        "🛡️ SONU DEFENDS! His energy is getting stronger!";
-
-    opponentTurn();
-    updateBars();
-    unlockSpecial();
+ if(boundary>.91){
+  const nx=dx/boundary, ny=dy/boundary;
+  const dot=top.vx*nx+top.vy*ny;
+  if(dot>0){
+   top.vx-=1.75*dot*nx;
+   top.vy-=1.75*dot*ny;
+   top.energy=Math.max(0,top.energy-1.2);
+   burst(top.x,top.y,"#b98aff",5);
+  }
+  top.x=cx+nx*rx*.90;
+  top.y=cy+ny*ry*.90;
+ }
 }
 
-function unlockSpecial() {
-    if (turn >= 3 && !specialUnlocked) {
-        specialUnlocked = true;
-        specialBtn.style.display = "inline-block";
+function collide(){
+ const dx=rival.x-sonu.x, dy=rival.y-sonu.y;
+ const d=Math.hypot(dx,dy)||1;
+ const min=sonu.radius+rival.radius;
 
-        message.textContent =
-            "🔥 SONU'S ULTIMATE BIRTHDAY POWER IS UNLOCKED!";
-    }
+ if(d>=min)return;
+
+ const nx=dx/d, ny=dy/d;
+ const overlap=min-d;
+ sonu.x-=nx*overlap*.5;
+ sonu.y-=ny*overlap*.5;
+ rival.x+=nx*overlap*.5;
+ rival.y+=ny*overlap*.5;
+
+ const rel=(rival.vx-sonu.vx)*nx+(rival.vy-sonu.vy)*ny;
+ if(rel<0){
+  const impulse=-rel*1.18;
+  sonu.vx-=impulse*nx*.65;
+  sonu.vy-=impulse*ny*.65;
+  rival.vx+=impulse*nx*.65;
+  rival.vy+=impulse*ny*.65;
+
+  rival.energy=Math.max(0,rival.energy-2.2);
+  sonu.energy=Math.min(100,sonu.energy+.35);
+
+  const mx=(sonu.x+rival.x)/2;
+  const my=(sonu.y+rival.y)/2;
+  burst(mx,my,"#ffe66b",12);
+  shake= Math.max(shake,4);
+ }
 }
 
-function specialAttack() {
-    if (!active) return;
+function updatePlayer(dt){
+ let ax=0, ay=0;
+ if(keys.ArrowLeft||keys.a||keys.left)ax--;
+ if(keys.ArrowRight||keys.d||keys.right)ax++;
+ if(keys.ArrowUp||keys.w||keys.up)ay--;
+ if(keys.ArrowDown||keys.s||keys.down)ay++;
 
-    active = false;
+ const length=Math.hypot(ax,ay)||1;
+ ax/=length;ay/=length;
+ sonu.vx+=ax*470*dt;
+ sonu.vy+=ay*470*dt;
 
-    rival = 0;
-    sonu = Math.max(sonu, 80);
-
-    arena.classList.add("special-mode");
-
-    animateBattle();
-
-    message.textContent =
-        "🌟 BIRTHDAY POWER UNLEASHED! THE CHALLENGER IS DEFEATED!";
-
-    updateBars();
-
-    finishTimer = setTimeout(finishBattle, 1400);
+ const speed=Math.hypot(sonu.vx,sonu.vy);
+ if(speed>350){
+  sonu.vx=sonu.vx/speed*350;
+  sonu.vy=sonu.vy/speed*350;
+ }
 }
 
-function finishBattle() {
-    active = false;
-
-    if (finishTimer) {
-        clearTimeout(finishTimer);
-        finishTimer = null;
-    }
-
-    sonu = Math.max(sonu, 80);
-    rival = 0;
-
-    updateBars();
-
-    document.getElementById("battleButtons").style.display = "none";
-    document.getElementById("result").style.display = "block";
-
-    arena.classList.add("special-mode");
-
-    message.textContent =
-        "🏆 THE BATTLE IS OVER! SONU IS THE BIRTHDAY CHAMPION!";
-
-    createConfetti();
+function updateRival(dt){
+ const dx=sonu.x-rival.x, dy=sonu.y-rival.y;
+ const d=Math.hypot(dx,dy)||1;
+ rival.vx+=(dx/d)*115*dt;
+ rival.vy+=(dy/d)*115*dt;
+ const speed=Math.hypot(rival.vx,rival.vy);
+ if(speed>245){
+  rival.vx=rival.vx/speed*245;
+  rival.vy=rival.vy/speed*245;
+ }
 }
 
-function playAgain() {
-    if (finishTimer) {
-        clearTimeout(finishTimer);
-        finishTimer = null;
-    }
-
-    sonu = 100;
-    rival = 100;
-    turn = 0;
-
-    active = false;
-    specialUnlocked = false;
-    birthdayBoostUsed = false;
-
-    updateBars();
-
-    specialBtn.style.display = "none";
-
-    document.getElementById("result").style.display = "none";
-    document.getElementById("battleButtons").style.display = "none";
-    document.getElementById("launchBtn").style.display = "inline-block";
-
-    arena.classList.remove("special-mode", "shake");
-
-    message.textContent =
-        "Your birthday battle is waiting, Champion! 🎉";
+function updateParticles(dt){
+ for(let i=particles.length-1;i>=0;i--){
+  const p=particles[i];
+  p.x+=p.vx*dt;p.y+=p.vy*dt;
+  p.vx*=.96;p.vy*=.96;
+  p.life-=dt;
+  if(p.life<=0)particles.splice(i,1);
+ }
 }
 
-updateBars();
+function gameLoop(time){
+ if(!running)return;
+ if(!lastTime)lastTime=time;
+ const dt=Math.min((time-lastTime)/1000,.035);
+ lastTime=time;
+
+ if(launchTime>0){
+  launchTime-=dt;
+  sonu.angle+=sonu.spin*dt;
+  rival.angle+=rival.spin*dt;
+  burstLaunch();
+ }else{
+  elapsed+=dt;
+  attackCooldown=Math.max(0,attackCooldown-dt);
+  attackFlash=Math.max(0,attackFlash-dt);
+  shake=Math.max(0,shake-dt*22);
+
+  updatePlayer(dt);
+  updateRival(dt);
+  moveTop(sonu,dt);
+  moveTop(rival,dt);
+  collide();
+
+  // Birthday advantage: Sonu keeps his spin energy.
+  sonu.energy=Math.min(100,sonu.energy+dt*1.1);
+  rival.energy=Math.max(0,rival.energy-dt*1.55);
+
+  if(messageTimer>0)messageTimer-=dt;
+  if(messageTimer<=0){
+   const text=attackCooldown>0
+    ?"Special attack recharging..."
+    :"Go Sonu! Keep spinning and attack!";
+   document.getElementById("status").textContent=text;
+  }
+  updateHUD();
+
+  if(rival.energy<=0 || elapsed>=55){
+   winGame();
+  }
+ }
+ updateParticles(dt);
+ draw();
+ if(running)requestAnimationFrame(gameLoop);
+}
+
+function burstLaunch(){
+ if(Math.random()<.5){
+  burst(sonu.x,sonu.y,"#ffcf58",2);
+  burst(rival.x,rival.y,"#58c5ff",2);
+ }
+}
+
+function winGame(){
+ running=false;
+ finished=true;
+ sonu.energy=100;
+ rival.energy=0;
+ updateHUD();
+ document.getElementById("attackBtn").disabled=true;
+ document.getElementById("victory").style.display="flex";
+ burst(sonu.x,sonu.y,"#ffd34e",100);
+ draw();
+}
+
+function drawArena(){
+ const grad=ctx.createRadialGradient(450,270,30,450,280,450);
+ grad.addColorStop(0,"#483067");
+ grad.addColorStop(1,"#160d29");
+ ctx.fillStyle=grad;
+ ctx.fillRect(0,0,W,H);
+
+ ctx.save();
+ ctx.translate(W/2,H/2);
+ ctx.scale(1,.62);
+ for(let i=0;i<5;i++){
+  ctx.beginPath();
+  ctx.arc(0,0,150+i*48,0,Math.PI*2);
+  ctx.strokeStyle=i===0?"#ffca65":"#8861ae";
+  ctx.lineWidth=i===0?6:3;
+  ctx.stroke();
+ }
+ ctx.restore();
+
+ ctx.beginPath();
+ ctx.ellipse(450,280,365,215,0,0,Math.PI*2);
+ ctx.strokeStyle="#d8a8ff";
+ ctx.lineWidth=5;
+ ctx.stroke();
+
+ ctx.fillStyle="#ffffff";
+ ctx.font="bold 19px Arial";
+ ctx.textAlign="center";
+ ctx.fillText("BIRTHDAY BATTLE ARENA",450,45);
+}
+
+function drawTop(top,isSonu){
+ ctx.save();
+ ctx.translate(top.x,top.y);
+ ctx.rotate(top.angle);
+
+ // shadow
+ ctx.beginPath();
+ ctx.ellipse(5,9,top.radius+5,top.radius*.65,0,0,Math.PI*2);
+ ctx.fillStyle="#08051099";
+ ctx.fill();
+
+ // outer ring
+ const color=isSonu?"#ffae24":"#218ce0";
+ ctx.beginPath();
+ ctx.arc(0,0,top.radius,0,Math.PI*2);
+ ctx.fillStyle=color;
+ ctx.fill();
+ ctx.lineWidth=5;
+ ctx.strokeStyle=isSonu?"#fff0a3":"#b7edff";
+ ctx.stroke();
+
+ // blades
+ for(let i=0;i<6;i++){
+  ctx.rotate(Math.PI/3);
+  ctx.beginPath();
+  ctx.moveTo(-5,-7);
+  ctx.lineTo(0,-top.radius+3);
+  ctx.lineTo(11,-top.radius*.55);
+  ctx.lineTo(5,-5);
+  ctx.closePath();
+  ctx.fillStyle=isSonu?"#ffe47a":"#9ceaff";
+  ctx.fill();
+ }
+
+ // center
+ ctx.beginPath();
+ ctx.arc(0,0,top.radius*.34,0,Math.PI*2);
+ ctx.fillStyle=isSonu?"#fff3bd":"#d9f6ff";
+ ctx.fill();
+ ctx.beginPath();
+ ctx.arc(0,0,top.radius*.18,0,Math.PI*2);
+ ctx.fillStyle=isSonu?"#d77a13":"#1473bd";
+ ctx.fill();
+
+ ctx.restore();
+
+ ctx.fillStyle="white";
+ ctx.font="bold 15px Arial";
+ ctx.textAlign="center";
+ ctx.fillText(isSonu?"👑 SONU":"CHALLENGER",top.x,top.y+top.radius+22);
+}
+
+function drawParticles(){
+ for(const p of particles){
+  ctx.globalAlpha=Math.max(0,p.life/p.max);
+  ctx.fillStyle=p.color;
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+  ctx.fill();
+ }
+ ctx.globalAlpha=1;
+}
+
+function draw(){
+ ctx.save();
+ if(shake>0){
+  ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ }
+ drawArena();
+
+ if(attackFlash>0){
+  ctx.beginPath();
+  ctx.arc(sonu.x,sonu.y,80*(1-attackFlash/.55)+25,0,Math.PI*2);
+  ctx.strokeStyle="#ffe36a";
+  ctx.lineWidth=9;
+  ctx.globalAlpha=attackFlash/.55;
+  ctx.stroke();
+  ctx.globalAlpha=1;
+ }
+
+ drawTop(sonu,true);
+ drawTop(rival,false);
+ drawParticles();
+
+ if(launchTime>0 && running){
+  ctx.fillStyle="#fff1a6";
+  ctx.font="bold 48px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("LET IT RIP!!!",450,125);
+ }
+ ctx.restore();
+}
+
+document.addEventListener("keydown",e=>{
+ const key=e.key.length===1?e.key.toLowerCase():e.key;
+ keys[key]=true;
+ if(e.code==="Space"){
+  e.preventDefault();
+  if(!e.repeat)specialAttack();
+ }
+});
+document.addEventListener("keyup",e=>{
+ const key=e.key.length===1?e.key.toLowerCase():e.key;
+ keys[key]=false;
+});
+
+document.querySelectorAll("[data-key]").forEach(button=>{
+ const key=button.dataset.key;
+ button.addEventListener("pointerdown",e=>{
+  e.preventDefault();keys[key]=true;
+ });
+ ["pointerup","pointerleave","pointercancel"].forEach(event=>{
+  button.addEventListener(event,()=>keys[key]=false);
+ });
+});
+
+resetTops();
 </script>
-
 </body>
 </html>
