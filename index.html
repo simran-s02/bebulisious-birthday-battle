@@ -112,7 +112,7 @@ const MAX_TIME=120,W=900,H=560,cx=W/2,cy=H/2;
 const canvas=document.getElementById("arena"),ctx=canvas.getContext("2d");
 let selected=0,selectedArena=0,player,rival,running=false,elapsed=0,lastTime=0;
 let animationId=0,confettiAnimation=0,audioCtx=null,soundOn=true;
-let particles=[],effects=[],gifts=[],keys={up:false,down:false,left:false,right:false};
+let particles=[],effects=[],gifts=[],trails=[],screenShake=0,keys={up:false,down:false,left:false,right:false};
 let specialReady=true,giftTimer=0,lastComment=0;
 
 function buildChoices(){
@@ -231,7 +231,7 @@ function startBattle(){
  const b=beyblades[selected];
  player={x:320,y:280,vx:3.2,vy:-1.5,angle:0,energy:125,bey:b,img:beyImages[selected],flash:0};
  rival={x:580,y:280,vx:-2.8,vy:1.7,angle:0,energy:100,bey:{name:"Shadow Challenger",color:"#ff477b",accent:"#ffbd62",power:1},flash:0};
- elapsed=0;giftTimer=0;lastComment=0;specialReady=true;particles=[];effects=[];gifts=[];keys={up:false,down:false,left:false,right:false};player.shieldTimer=0;rival.burnTimer=0;
+ elapsed=0;giftTimer=0;lastComment=0;specialReady=true;particles=[];effects=[];gifts=[];trails=[];screenShake=0;keys={up:false,down:false,left:false,right:false};player.shieldTimer=0;rival.burnTimer=0;
  document.getElementById("specialButton").textContent="✨ "+b.attack;document.getElementById("attackHint").textContent=b.hint;document.getElementById("specialButton").disabled=false;
  updateStats();document.getElementById("timer").textContent="02:00";setComment("🎂 BIRTHDAY BONUS ACTIVATED! LET IT RIP!");
  launchSound();running=true;lastTime=performance.now();cancelAnimationFrame(animationId);animationId=requestAnimationFrame(loop);
@@ -240,34 +240,43 @@ function setDirection(dir,value){keys[dir]=value}
 window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(k==="arrowup"||k==="w")keys.up=true;if(k==="arrowdown"||k==="s")keys.down=true;if(k==="arrowleft"||k==="a")keys.left=true;if(k==="arrowright"||k==="d")keys.right=true;if(k===" "&&!e.repeat&&running)specialAttack()});
 window.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k==="arrowup"||k==="w")keys.up=false;if(k==="arrowdown"||k==="s")keys.down=false;if(k==="arrowleft"||k==="a")keys.left=false;if(k==="arrowright"||k==="d")keys.right=false});
 window.addEventListener("blur",()=>{keys={up:false,down:false,left:false,right:false}});
+function addShake(amount){screenShake=Math.min(14,Math.max(screenShake,amount))}
 function specialAttack(){
  if(!running||!specialReady)return;
  specialReady=false;const b=player.bey,dx=rival.x-player.x,dy=rival.y-player.y,d=Math.hypot(dx,dy)||1,nx=dx/d,ny=dy/d;
  const damage=(amount)=>{rival.energy=Math.max(0,rival.energy-amount*b.power);rival.flash=1};
- const burst=(color,radius=90)=>{effects.push({x:player.x,y:player.y,r:12,alpha:1,color});for(let i=0;i<38;i++)particles.push(makeParticle(player.x,player.y,color));};
+ const burst=(color,radius=90)=>{effects.push({x:player.x,y:player.y,r:12,maxR:radius,alpha:1,color,lineWidth:6});effects.push({x:player.x,y:player.y,r:4,maxR:radius*.65,alpha:.85,color:"#ffffff",lineWidth:3});for(let i=0;i<38;i++)particles.push(makeParticle(player.x,player.y,color));};
  if(selected===0){
-  damage(19);rival.vx+=nx*8;rival.vy+=ny*8;burst("#42eaff",120);setComment("🐉 CYBER DRAGON BLAST! A DIGITAL SHOCKWAVE ROCKS THE ARENA!");
+  damage(19);rival.vx+=nx*8;rival.vy+=ny*8;burst("#42eaff",120);addShake(9);setComment("🐉 CYBER DRAGON BLAST! A DIGITAL SHOCKWAVE ROCKS THE ARENA!");
  }else if(selected===1){
-  for(let i=0;i<3;i++){damage(6);rival.vx+=nx*(2.2+i*.4);rival.vy+=ny*(2.2+i*.4);effects.push({x:rival.x,y:rival.y,r:18+i*12,alpha:.85,color:"#a8e8ff"})}
-  for(let i=0;i<32;i++)particles.push(makeParticle(player.x,player.y,"#a8e8ff"));setComment("🌪️ TORNADO ATTACK! THREE WIND STRIKES!");
+  for(let i=0;i<3;i++){damage(6);rival.vx+=nx*(2.2+i*.4);rival.vy+=ny*(2.2+i*.4);effects.push({x:rival.x,y:rival.y,r:18+i*12,maxR:85+i*16,alpha:.85,color:"#a8e8ff",lineWidth:4})}
+  for(let i=0;i<32;i++)particles.push(makeParticle(player.x,player.y,"#a8e8ff"));addShake(6);setComment("🌪️ TORNADO ATTACK! THREE WIND STRIKES!");
  }else if(selected===2){
-  damage(17);player.vx-=nx*5;player.vy-=ny*5;rival.vx+=nx*9;rival.vy+=ny*9;burst("#ffffff",105);setComment("☄️ METEOR DASH! PEGASUS CHARGES LIKE A COMET!");
+  damage(17);player.vx-=nx*5;player.vy-=ny*5;rival.vx+=nx*9;rival.vy+=ny*9;burst("#ffffff",105);effects.push({x:(player.x+rival.x)/2,y:(player.y+rival.y)/2,r:16,maxR:95,alpha:.95,color:"#55d8ff",lineWidth:5});addShake(8);setComment("☄️ METEOR DASH! PEGASUS CHARGES LIKE A COMET!");
  }else if(selected===3){
-  const stolen=Math.min(15,Math.max(0,rival.energy));rival.energy-=stolen;player.energy=Math.min(150,player.energy+stolen*.8);rival.vx+=nx*5;rival.vy+=ny*5;burst("#ff426f",100);setComment("🐲 DRAGON EMPEROR DRAIN! SONU STEALS THE RIVAL'S ENERGY!");
+  const stolen=Math.min(15,Math.max(0,rival.energy));rival.energy-=stolen;player.energy=Math.min(150,player.energy+stolen*.8);rival.vx+=nx*5;rival.vy+=ny*5;burst("#ff426f",100);for(let i=0;i<16;i++)particles.push(makeDrainParticle(rival.x,rival.y,player.x,player.y,"#ffd65c"));addShake(7);setComment("🐲 DRAGON EMPEROR DRAIN! SONU STEALS THE RIVAL'S ENERGY!");
  }else if(selected===4){
-  damage(10);rival.burnTimer=4;effects.push({x:rival.x,y:rival.y,r:28,alpha:1,color:"#ff684a"});for(let i=0;i<30;i++)particles.push(makeParticle(rival.x,rival.y,"#ff9b32"));setComment("🔥 PHOENIX FLAME BURST! THE RIVAL IS BURNING!");
+  damage(10);rival.burnTimer=4;effects.push({x:rival.x,y:rival.y,r:28,maxR:105,alpha:1,color:"#ff684a",lineWidth:6});for(let i=0;i<30;i++)particles.push(makeParticle(rival.x,rival.y,"#ff9b32"));addShake(6);setComment("🔥 PHOENIX FLAME BURST! THE RIVAL IS BURNING!");
  }else if(selected===5){
-  for(let i=0;i<3;i++){damage(6);rival.vx+=nx*3.5;rival.vy+=ny*3.5;effects.push({x:rival.x,y:rival.y,r:15+i*9,alpha:1,color:"#fff3ad"})}
-  for(let i=0;i<30;i++)particles.push(makeParticle(rival.x,rival.y,"#f3c64c"));setComment("🐯 TIGER CLAW FURY! THREE LIGHTNING-FAST HITS!");
+  for(let i=0;i<3;i++){damage(6);rival.vx+=nx*3.5;rival.vy+=ny*3.5;effects.push({x:rival.x,y:rival.y,r:15+i*9,maxR:70+i*14,alpha:1,color:"#fff3ad",lineWidth:4})}
+  for(let i=0;i<30;i++)particles.push(makeParticle(rival.x,rival.y,"#f3c64c"));addShake(7);setComment("🐯 TIGER CLAW FURY! THREE LIGHTNING-FAST HITS!");
  }else{
-  player.shieldTimer=6;burst("#50d5b1",100);setComment("🐢 AQUA SHIELD! SONU IS PROTECTED FROM COLLISION DAMAGE!");
+  player.shieldTimer=6;burst("#50d5b1",100);addShake(4);setComment("🐢 AQUA SHIELD! SONU IS PROTECTED FROM COLLISION DAMAGE!");
  }
  signatureSound(selected);updateStats();document.getElementById("specialButton").textContent="⏳ RECHARGING...";document.getElementById("specialButton").disabled=true;
  setTimeout(()=>{specialReady=true;if(running){document.getElementById("specialButton").textContent="✨ "+player.bey.attack;document.getElementById("specialButton").disabled=false}},3000);
 }
-function makeParticle(x,y,color){const a=Math.random()*Math.PI*2,s=2+Math.random()*6;return{x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:40+Math.random()*25,color}}
+function makeParticle(x,y,color){const a=Math.random()*Math.PI*2,s=2+Math.random()*6;return{x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:40+Math.random()*25,maxLife:65,color,size:2.5+Math.random()*2.5}}
+function makeDrainParticle(fx,fy,tx,ty,color){const spread=28;return{x:fx+(Math.random()-.5)*spread,y:fy+(Math.random()-.5)*spread,tx,ty,life:36+Math.random()*14,maxLife:50,color,size:3.5,homing:true}}
+function recordTrail(t){
+ const speed=Math.hypot(t.vx,t.vy);
+ if(speed>0.8){
+  trails.push({x:t.x,y:t.y,angle:t.angle,r:37,alpha:Math.min(.42,.12+speed*.04),color:t.bey.color,accent:t.bey.accent});
+  if(trails.length>90)trails.shift();
+ }
+}
 function spawnGift(){const a=Math.random()*Math.PI*2,r=70+Math.random()*125;gifts.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,life:900});setComment("🎁 BIRTHDAY GIFT! SONU, GO COLLECT IT!")}
-function collectGift(){for(let i=gifts.length-1;i>=0;i--){const g=gifts[i];if(Math.hypot(player.x-g.x,player.y-g.y)<48){player.energy=Math.min(150,player.energy+18);gifts.splice(i,1);for(let n=0;n<22;n++)particles.push(makeParticle(player.x,player.y,"#ffe66d"));playSfx("gift",.65);setComment("🎉 SONU COLLECTED A BIRTHDAY GIFT! +18 ENERGY!");updateStats()}}}
+function collectGift(){for(let i=gifts.length-1;i>=0;i--){const g=gifts[i];if(Math.hypot(player.x-g.x,player.y-g.y)<48){player.energy=Math.min(150,player.energy+18);gifts.splice(i,1);effects.push({x:player.x,y:player.y,r:10,maxR:65,alpha:.9,color:"#ffe66d",lineWidth:4});for(let n=0;n<22;n++)particles.push(makeParticle(player.x,player.y,"#ffe66d"));playSfx("gift",.65);setComment("🎉 SONU COLLECTED A BIRTHDAY GIFT! +18 ENERGY!");updateStats()}}}
 function arenaLimit(x,y){
  const dx=x-cx,dy=y-cy;
  if(selectedArena===0)return Math.max(Math.abs(dx)/285,Math.abs(dy)/205);
@@ -285,20 +294,76 @@ function boundaryPoint(x,y){
 function updateTop(t,dt){
  t.x+=t.vx*dt;t.y+=t.vy*dt;t.vx*=Math.pow(.994,dt);t.vy*=Math.pow(.994,dt);t.angle+=.16*dt;t.flash=Math.max(0,t.flash-.05*dt);
  const b=boundaryPoint(t.x,t.y),d=Math.hypot(t.x-cx,t.y-cy);
- if(d>b.lim){t.x=cx+b.nx*b.lim;t.y=cy+b.ny*b.lim;const dot=t.vx*b.nx+t.vy*b.ny;if(dot>0){t.vx-=1.7*dot*b.nx;t.vy-=1.7*dot*b.ny;hitSound()}}
+ if(d>b.lim){t.x=cx+b.nx*b.lim;t.y=cy+b.ny*b.lim;const dot=t.vx*b.nx+t.vy*b.ny;if(dot>0){t.vx-=1.7*dot*b.nx;t.vy-=1.7*dot*b.ny;for(let i=0;i<7;i++)particles.push(makeParticle(t.x,t.y,t.bey.accent));hitSound()}}
  t.vx=Math.max(-8,Math.min(8,t.vx));t.vy=Math.max(-8,Math.min(8,t.vy));
+ recordTrail(t);
 }
 function updatePlayer(dt){const a=.39*dt*player.bey.power;if(keys.up)player.vy-=a;if(keys.down)player.vy+=a;if(keys.left)player.vx-=a;if(keys.right)player.vx+=a;updateTop(player,dt)}
 function updateRival(dt){const dx=player.x-rival.x,dy=player.y-rival.y,d=Math.hypot(dx,dy)||1;rival.vx+=dx/d*.09*dt;rival.vy+=dy/d*.09*dt;updateTop(rival,dt)}
 function collide(){
  const dx=rival.x-player.x,dy=rival.y-player.y,d=Math.hypot(dx,dy)||1;
- if(d<61){const nx=dx/d,ny=dy/d,o=61-d;player.x-=nx*o/2;player.y-=ny*o/2;rival.x+=nx*o/2;rival.y+=ny*o/2;player.vx-=nx*3.4;player.vy-=ny*3.4;rival.vx+=nx*3.4;rival.vy+=ny*3.4;player.energy=Math.max(0,player.energy-(player.shieldTimer>0?.06:.25));rival.energy=Math.max(0,rival.energy-.85*player.bey.power);player.flash=1;rival.flash=1;hitSound();for(let i=0;i<10;i++)particles.push(makeParticle((player.x+rival.x)/2,(player.y+rival.y)/2,"#ffe66d"));if(performance.now()-lastComment>3500){setComment("💥 POWER CLASH! BOTH BLADERS ARE FIGHTING BACK!");lastComment=performance.now()}updateStats()}
+ if(d<61){const nx=dx/d,ny=dy/d,o=61-d,midX=(player.x+rival.x)/2,midY=(player.y+rival.y)/2;player.x-=nx*o/2;player.y-=ny*o/2;rival.x+=nx*o/2;rival.y+=ny*o/2;player.vx-=nx*3.4;player.vy-=ny*3.4;rival.vx+=nx*3.4;rival.vy+=ny*3.4;player.energy=Math.max(0,player.energy-(player.shieldTimer>0?.06:.25));rival.energy=Math.max(0,rival.energy-.85*player.bey.power);player.flash=1;rival.flash=1;addShake(5);effects.push({x:midX,y:midY,r:8,maxR:58,alpha:.95,color:"#ffe66d",lineWidth:4});hitSound();for(let i=0;i<14;i++)particles.push(makeParticle(midX,midY,"#ffe66d"));if(performance.now()-lastComment>3500){setComment("💥 POWER CLASH! BOTH BLADERS ARE FIGHTING BACK!");lastComment=performance.now()}updateStats()}
 }
 function updateStats(){document.getElementById("playerFill").style.width=Math.min(100,player.energy/150*100)+"%";document.getElementById("rivalFill").style.width=rival.energy+"%";document.getElementById("playerEnergy").textContent="Energy: "+Math.round(player.energy);document.getElementById("rivalEnergy").textContent="Energy: "+Math.round(rival.energy);document.getElementById("playerName").textContent=player.bey.name.toUpperCase()+" · SONU"}
+function drawTrails(dt){
+ for(let i=trails.length-1;i>=0;i--){
+  const tr=trails[i];
+  tr.alpha-=.025*dt;
+  tr.r*=.985;
+  if(tr.alpha<=0||tr.r<8){trails.splice(i,1);continue}
+  ctx.save();
+  ctx.translate(tr.x,tr.y);
+  ctx.rotate(tr.angle);
+  ctx.globalAlpha=Math.max(0,tr.alpha);
+  ctx.strokeStyle=tr.color;
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.arc(0,0,tr.r,0,Math.PI*1.35);
+  ctx.stroke();
+  ctx.restore();
+ }
+}
+function drawDamageState(t,maxEnergy){
+ const ratio=Math.max(0,t.energy/maxEnergy);
+ if(ratio<0.35&&t.energy>0){
+  ctx.save();
+  ctx.translate(t.x,t.y);
+  const pulse=.35+.25*Math.sin(performance.now()/110);
+  ctx.globalAlpha=pulse;
+  ctx.strokeStyle="#ff477b";
+  ctx.lineWidth=3;
+  ctx.setLineDash([7,6]);
+  ctx.beginPath();
+  ctx.arc(0,0,46,performance.now()/220,performance.now()/220+Math.PI*2);
+  ctx.stroke();
+  ctx.restore();
+ }
+ if(t===rival&&rival.burnTimer>0){
+  ctx.save();
+  ctx.translate(t.x,t.y);
+  ctx.globalAlpha=.55+.25*Math.cos(performance.now()/80);
+  ctx.strokeStyle="#ff9b32";
+  ctx.lineWidth=4;
+  ctx.beginPath();
+  ctx.arc(0,0,45+Math.sin(performance.now()/70)*3,0,Math.PI*2);
+  ctx.stroke();
+  ctx.restore();
+  if(Math.random()<.45)particles.push(makeParticle(t.x,t.y,"#ff684a"));
+ }
+}
 function drawArena(){
+ ctx.save();
+ if(screenShake>0.2){
+  const sx=(Math.random()-.5)*screenShake*1.4,sy=(Math.random()-.5)*screenShake*1.4;
+  ctx.translate(sx,sy);
+ }
  drawArenaDesign(ctx,selectedArena,W,H);
+ drawTrails(1);
  gifts.forEach(g=>{ctx.save();ctx.translate(g.x,g.y);ctx.shadowBlur=20;ctx.shadowColor="#ffe66d";ctx.font="32px Arial";ctx.textAlign="center";ctx.fillText("🎁",0,10);ctx.restore()});
+ drawDamageState(player,150);
+ drawDamageState(rival,100);
  drawTop(player);drawTop(rival);
+ ctx.restore();
 }
 function drawTop(t){
  if(t===player&&player.shieldTimer>0){ctx.save();ctx.beginPath();ctx.arc(t.x,t.y,57+Math.sin(performance.now()/90)*4,0,Math.PI*2);ctx.strokeStyle="#50d5b1";ctx.lineWidth=6;ctx.shadowColor="#50d5b1";ctx.shadowBlur=22;ctx.stroke();ctx.restore()}
@@ -333,12 +398,12 @@ function drawTop(t){
  ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.beginPath();ctx.arc(0,0,21,0,Math.PI*2);ctx.fillStyle=t.bey.accent;ctx.fill();ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.restore();
 }
 function drawEffects(dt){
- for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.r+=7*dt;e.alpha-=.035*dt;ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.strokeStyle=e.color;ctx.globalAlpha=Math.max(0,e.alpha);ctx.lineWidth=5;ctx.stroke();ctx.globalAlpha=1;if(e.alpha<=0)effects.splice(i,1)}
- for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;ctx.globalAlpha=Math.max(0,p.life/55);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;if(p.life<=0)particles.splice(i,1)}
+ for(let i=effects.length-1;i>=0;i--){const e=effects[i],maxR=e.maxR||120;e.r+=7.5*dt;e.alpha-=.032*dt;ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.strokeStyle=e.color;ctx.globalAlpha=Math.max(0,e.alpha);ctx.lineWidth=e.lineWidth||5;ctx.stroke();ctx.globalAlpha=1;if(e.alpha<=0||e.r>=maxR)effects.splice(i,1)}
+ for(let i=particles.length-1;i>=0;i--){const p=particles[i];if(p.homing){p.x+=(p.tx-p.x)*.14*dt;p.y+=(p.ty-p.y)*.14*dt}else{p.x+=p.vx*dt;p.y+=p.vy*dt}p.life-=dt;ctx.globalAlpha=Math.max(0,p.life/(p.maxLife||55));ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size||3,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;if(p.life<=0)particles.splice(i,1)}
 }
 function formatTime(n){const s=Math.max(0,Math.ceil(n));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
 function loop(now){
- if(!running)return;const dt=Math.min((now-lastTime)/16.67,2);lastTime=now;elapsed+=dt/60;if(player&&player.shieldTimer>0)player.shieldTimer=Math.max(0,player.shieldTimer-dt/60);if(rival&&rival.burnTimer>0){rival.burnTimer=Math.max(0,rival.burnTimer-dt/60);rival.energy=Math.max(0,rival.energy-.55*dt/60)}
+ if(!running)return;const dt=Math.min((now-lastTime)/16.67,2);lastTime=now;elapsed+=dt/60;screenShake=Math.max(0,screenShake-.65*dt);if(player&&player.shieldTimer>0)player.shieldTimer=Math.max(0,player.shieldTimer-dt/60);if(rival&&rival.burnTimer>0){rival.burnTimer=Math.max(0,rival.burnTimer-dt/60);rival.energy=Math.max(0,rival.energy-.55*dt/60)}
  updatePlayer(dt);updateRival(dt);collide();giftTimer+=dt;if(giftTimer>480){giftTimer=0;spawnGift()}
  gifts.forEach(g=>g.life-=dt);gifts=gifts.filter(g=>g.life>0);collectGift();
  player.energy=Math.max(0,player.energy-.035*dt/60);rival.energy=Math.max(0,rival.energy-.12*dt/60);
@@ -364,4 +429,3 @@ function backToSelection(){running=false;cancelAnimationFrame(animationId);cance
 </script>
 </body>
 </html>
-```[cite: 1]
