@@ -419,9 +419,27 @@ function loop(now){
 }
 function endBattle(winner){
  running=false;cancelAnimationFrame(animationId);document.getElementById("overlay").classList.remove("hidden");
- if(winner==="sonu"){document.getElementById("resultEmoji").textContent="🏆🎂🎉";document.getElementById("resultTitle").textContent="SONU WINS THE BATTLE!";document.getElementById("resultSubtitle").textContent="Birthday power in action!";document.getElementById("resultMessage").textContent="Fantastic battling, Sonu! You claimed the arena. Happy Birthday! 💜";document.getElementById("birthdaySpecial").textContent="🌟 Champion Birthday Wish for Sonu: Unstoppable blader energy on your special day! Here's to big adventures and happy memories ahead! 🎂✨"}
- else if(winner==="rival"){document.getElementById("resultEmoji").textContent="⚡🔥";document.getElementById("resultTitle").textContent="THE CHALLENGER WINS!";document.getElementById("resultSubtitle").textContent="What a comeback!";document.getElementById("resultMessage").textContent="The challenger takes the victory this time! But today's biggest celebration is still for Sonu. Happy Birthday! 🎂";document.getElementById("birthdaySpecial").textContent="🎈 Birthday Star Spotlight: Every blader has epic battles, and today is all about celebrating Sonu! Happy Birthday, Jaan Beba! 💜🎉"}
- else{document.getElementById("resultEmoji").textContent="🤝🎂";document.getElementById("resultTitle").textContent="IT'S A DRAW!";document.getElementById("resultSubtitle").textContent="An evenly matched battle!";document.getElementById("resultMessage").textContent="Both bladers gave it everything. Happy Birthday, Sonu! 🎉";document.getElementById("birthdaySpecial").textContent="🎆 Double Celebration for Sonu: An unforgettable clash on your birthday! Wishing you smiles, surprises, and joy all year long! 🎂💜"}
+ if(winner==="sonu"){
+  document.getElementById("resultEmoji").textContent="🏆🎂🎉";
+  document.getElementById("resultTitle").textContent="SONU MY JAAN WINS THE BATTLE!";
+  document.getElementById("resultSubtitle").textContent="Birthday power in action! KYA BAAT";
+  document.getElementById("resultMessage").textContent="Fantastic battling, JAANUUUU! You claimed the arena. Happy Birthday, MY LOVE! 💜";
+  document.getElementById("birthdaySpecial").textContent="🌟 Champion Birthday Wish for Sonu: Unstoppable blader energy on your special day! Here's to big adventures and happy memories ahead! 🎂✨"
+ }
+ else if(winner==="rival"){
+  document.getElementById("resultEmoji").textContent="⚡🔥";
+  document.getElementById("resultTitle").textContent="THE CHALLENGER WINS!";
+  document.getElementById("resultSubtitle").textContent="What a comeback!";
+  document.getElementById("resultMessage").textContent="The challenger takes the victory this time! But you won my heart! MUAH. Today's biggest celebration is still for Sonu (MY JAAN BEBAA). Happy Birthday! 🎂";
+  document.getElementById("birthdaySpecial").textContent="🎈 Birthday Star Spotlight: Every blader has epic battles and today is all about celebrating Sonu! Happy Birthday, Jaan Beba! 💜🎉"
+ }
+ else{
+  document.getElementById("resultEmoji").textContent="🤝🎂";
+  document.getElementById("resultTitle").textContent="IT'S A DRAW!";
+  document.getElementById("resultSubtitle").textContent="An evenly matched battle!";
+  document.getElementById("resultMessage").textContent="Both bladers gave it everything. Happy Birthday, Sonu my love! 🎉";
+  document.getElementById("birthdaySpecial").textContent="🎆 Double Celebration for Sonu: An unforgettable clash on your birthday, muah! Wishing you smiles, surprises and joy all year long aur wo bhi mere sath huhaha! 🎂💜" 
+ }
  victorySound();startConfetti();
 }
 function startConfetti(){
