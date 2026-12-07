@@ -30,8 +30,10 @@ button{border:0;border-radius:12px;padding:12px 17px;margin:6px;font-weight:bold
 .controls button{min-width:60px;touch-action:none}
 .small{font-size:13px;color:#c9bde8}
 #overlay{position:fixed;inset:0;z-index:10;background:#090516ed;display:flex;align-items:center;justify-content:center;padding:18px}
-#overlayBox{width:min(620px,100%);padding:28px 18px;border:2px solid #ffe66d;border-radius:24px;background:linear-gradient(145deg,#33205b,#130d2a);box-shadow:0 0 40px #ffb52e88}
+#overlayBox{position:relative;z-index:12;width:min(620px,100%);padding:28px 18px;border:2px solid #ffe66d;border-radius:24px;background:linear-gradient(145deg,#33205b,#130d2a);box-shadow:0 0 40px #ffb52e88}
 #overlayBox h1{font-size:clamp(27px,7vw,44px)}
+#birthdayBadge{display:inline-block;margin-bottom:10px;padding:6px 14px;border-radius:999px;background:#ffe66d22;border:1px solid #ffe66d;color:#ffe66d;font-size:13px;font-weight:bold;letter-spacing:.5px}
+#birthdaySpecial{margin:14px auto 8px;padding:12px 14px;border-radius:14px;background:#1e1338;border:1px solid #ff9cce66;color:#ffeef8;font-size:14px;line-height:1.45}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:11}
 #attackHint{color:#ffe66d;font-size:13px;min-height:18px}
 </style>
@@ -76,10 +78,12 @@ button{border:0;border-radius:12px;padding:12px 17px;margin:6px;font-weight:bold
 <div id="overlay" class="hidden">
  <canvas id="confetti"></canvas>
  <div id="overlayBox">
+  <div id="birthdayBadge">✨ SONU'S SPECIAL BIRTHDAY CELEBRATION ✨</div>
   <div style="font-size:55px" id="resultEmoji">🏆🎂🎉</div>
   <h1 id="resultTitle">BATTLE COMPLETE!</h1>
   <h2 id="resultSubtitle"></h2>
   <p id="resultMessage"></p>
+  <div id="birthdaySpecial">🎂 Happy Birthday, Sonu! May your year shine bright with joy, big wins, and endless celebrations! 💜</div>
   <button onclick="backToSelection()">🌀 PLAY AGAIN</button>
  </div>
 </div>
@@ -415,15 +419,47 @@ function loop(now){
 }
 function endBattle(winner){
  running=false;cancelAnimationFrame(animationId);document.getElementById("overlay").classList.remove("hidden");
- if(winner==="sonu"){document.getElementById("resultEmoji").textContent="🏆🎂🎉";document.getElementById("resultTitle").textContent="SONU WINS THE BATTLE!";document.getElementById("resultSubtitle").textContent="Birthday power in action!";document.getElementById("resultMessage").textContent="Fantastic battling, Sonu! You claimed the arena. Happy Birthday! 💜"}
- else if(winner==="rival"){document.getElementById("resultEmoji").textContent="⚡🔥";document.getElementById("resultTitle").textContent="THE CHALLENGER WINS!";document.getElementById("resultSubtitle").textContent="What a comeback!";document.getElementById("resultMessage").textContent="The challenger takes the victory this time! But today's biggest celebration is still for Sonu. Happy Birthday! 🎂"}
- else{document.getElementById("resultEmoji").textContent="🤝🎂";document.getElementById("resultTitle").textContent="IT'S A DRAW!";document.getElementById("resultSubtitle").textContent="An evenly matched battle!";document.getElementById("resultMessage").textContent="Both bladers gave it everything. Happy Birthday, Sonu! 🎉"}
+ if(winner==="sonu"){document.getElementById("resultEmoji").textContent="🏆🎂🎉";document.getElementById("resultTitle").textContent="SONU WINS THE BATTLE!";document.getElementById("resultSubtitle").textContent="Birthday power in action!";document.getElementById("resultMessage").textContent="Fantastic battling, Sonu! You claimed the arena. Happy Birthday! 💜";document.getElementById("birthdaySpecial").textContent="🌟 Champion Birthday Wish for Sonu: Unstoppable blader energy on your special day! Here's to big adventures and happy memories ahead! 🎂✨"}
+ else if(winner==="rival"){document.getElementById("resultEmoji").textContent="⚡🔥";document.getElementById("resultTitle").textContent="THE CHALLENGER WINS!";document.getElementById("resultSubtitle").textContent="What a comeback!";document.getElementById("resultMessage").textContent="The challenger takes the victory this time! But today's biggest celebration is still for Sonu. Happy Birthday! 🎂";document.getElementById("birthdaySpecial").textContent="🎈 Birthday Star Spotlight: Every blader has epic battles, and today is all about celebrating Sonu! Happy Birthday, Jaan Beba! 💜🎉"}
+ else{document.getElementById("resultEmoji").textContent="🤝🎂";document.getElementById("resultTitle").textContent="IT'S A DRAW!";document.getElementById("resultSubtitle").textContent="An evenly matched battle!";document.getElementById("resultMessage").textContent="Both bladers gave it everything. Happy Birthday, Sonu! 🎉";document.getElementById("birthdaySpecial").textContent="🎆 Double Celebration for Sonu: An unforgettable clash on your birthday! Wishing you smiles, surprises, and joy all year long! 🎂💜"}
  victorySound();startConfetti();
 }
 function startConfetti(){
  const c=document.getElementById("confetti"),g=c.getContext("2d");c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;g.scale(devicePixelRatio,devicePixelRatio);const w=innerWidth,h=innerHeight;
- const pieces=Array.from({length:160},()=>({x:Math.random()*w,y:Math.random()*-h,size:4+Math.random()*7,speed:2+Math.random()*5,drift:Math.random()*3-1.5,color:["#ffe66d","#ff75c3","#65eaff","#b88aff","#7cffb2"][Math.floor(Math.random()*5)],rotation:Math.random()*6}));
- cancelAnimationFrame(confettiAnimation);function animate(){g.clearRect(0,0,w,h);pieces.forEach(p=>{p.y+=p.speed;p.x+=p.drift;p.rotation+=.08;if(p.y>h){p.y=-10;p.x=Math.random()*w}g.save();g.translate(p.x,p.y);g.rotate(p.rotation);g.fillStyle=p.color;g.fillRect(-p.size/2,-p.size/2,p.size,p.size*1.5);g.restore()});confettiAnimation=requestAnimationFrame(animate)}animate();
+ const palette=["#ffe66d","#ff75c3","#65eaff","#b88aff","#7cffb2"];
+ const pieces=Array.from({length:160},()=>({x:Math.random()*w,y:Math.random()*-h,size:4+Math.random()*7,speed:2+Math.random()*5,drift:Math.random()*3-1.5,color:palette[Math.floor(Math.random()*palette.length)],rotation:Math.random()*6}));
+ const rockets=[];
+ const sparks=[];
+ function launchRocket(){
+  rockets.push({x:w*(0.15+Math.random()*0.7),y:h+10,tx:w*(0.15+Math.random()*0.7),ty:h*(0.16+Math.random()*0.34),speed:7+Math.random()*3,color:palette[Math.floor(Math.random()*palette.length)]});
+ }
+ function burstFirework(x,y,color){
+  for(let i=0;i<36;i++){
+   const ang=(Math.PI*2*i)/36+(Math.random()-.5)*.15;
+   const spd=2.2+Math.random()*4.8;
+   sparks.push({x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,alpha:1,color:i%4===0?"#ffffff":color,size:2.2+Math.random()*2.2});
+  }
+ }
+ launchRocket();
+ let rocketTick=0;
+ cancelAnimationFrame(confettiAnimation);function animate(){
+  g.clearRect(0,0,w,h);
+  rocketTick++;
+  if(rocketTick%34===0&&rockets.length<5)launchRocket();
+  for(let i=rockets.length-1;i>=0;i--){
+   const r=rockets[i],dx=r.tx-r.x,dy=r.ty-r.y,dist=Math.hypot(dx,dy)||1;
+   r.x+=(dx/dist)*r.speed;r.y+=(dy/dist)*r.speed;
+   g.save();g.strokeStyle=r.color;g.lineWidth=3;g.beginPath();g.moveTo(r.x,r.y);g.lineTo(r.x-(dx/dist)*14,r.y-(dy/dist)*14);g.stroke();g.restore();
+   if(dist<=r.speed+4){burstFirework(r.tx,r.ty,r.color);rockets.splice(i,1)}
+  }
+  for(let i=sparks.length-1;i>=0;i--){
+   const s=sparks[i];s.x+=s.vx;s.y+=s.vy;s.vy+=.06;s.alpha-=.02;
+   if(s.alpha<=0){sparks.splice(i,1);continue}
+   g.save();g.globalAlpha=Math.max(0,s.alpha);g.fillStyle=s.color;g.beginPath();g.arc(s.x,s.y,s.size,0,Math.PI*2);g.fill();g.restore();
+  }
+  pieces.forEach(p=>{p.y+=p.speed;p.x+=p.drift;p.rotation+=.08;if(p.y>h){p.y=-10;p.x=Math.random()*w}g.save();g.translate(p.x,p.y);g.rotate(p.rotation);g.fillStyle=p.color;g.fillRect(-p.size/2,-p.size/2,p.size,p.size*1.5);g.restore()});
+  confettiAnimation=requestAnimationFrame(animate)
+ }animate();
 }
 function backToSelection(){running=false;cancelAnimationFrame(animationId);cancelAnimationFrame(confettiAnimation);document.getElementById("overlay").classList.add("hidden");document.getElementById("battle").classList.add("hidden");document.getElementById("selection").classList.remove("hidden");buildChoices();buildArenas()}
 </script>
