@@ -86,17 +86,16 @@ button{border:0;border-radius:12px;padding:12px 17px;margin:6px;font-weight:bold
 
 <script>
 const beyblades=[
- {name:"Cyber Dragoon",symbol:"🐉",photo:"https://static.wikia.nocookie.net/beyblade/images/9/9e/Cyber_Dragoon_Beyblade.jpg",color:"#a65cff",accent:"#42eaff",description:"The ultimate cyber warrior!",power:1.2,attack:"CYBER DRAGON BLAST",hint:"A powerful cyber shockwave damages and launches the rival."},
- {name:"Dragoon",symbol:"🌪️",photo:"https://static.wikia.nocookie.net/beyblade/images/2/26/Dragoon_Grip_Attacker_Beyblade.jpg",color:"#3e9dff",accent:"#a8e8ff",description:"A legendary wind-powered blader!",power:1.1,attack:"TORNADO ATTACK",hint:"A spinning wind vortex strikes repeatedly and pushes the rival away."},
- {name:"Storm Pegasus",symbol:"🪽",photo:"https://static.wikia.nocookie.net/beyblade/images/3/3e/Storm_Pegasus_105RF_Beyblade.jpg",color:"#55d8ff",accent:"#ffffff",description:"Fast, fearless and full of energy!",power:1.15,attack:"METEOR DASH",hint:"A comet-powered dash gives Sonu a speed boost and slams the rival."},
- {name:"Lightning L-Drago",symbol:"🐲",photo:"https://static.wikia.nocookie.net/beyblade/images/7/7c/Lightning_L-Drago_100HF_Beyblade.jpg",color:"#ff426f",accent:"#ffd65c",description:"A fierce dragon with explosive power!",power:1.2,attack:"DRAGON EMPEROR DRAIN",hint:"Steals rival energy and converts it into energy for Sonu."},
- {name:"Dranzer",symbol:"🔥",photo:"https://static.wikia.nocookie.net/beyblade/images/b/b4/Dranzer_S_Beyblade.jpg",color:"#ff684a",accent:"#ffe56a",description:"A fiery champion!",power:1.05,attack:"PHOENIX FLAME BURST",hint:"A blazing strike scorches the rival with damage over time."},
- {name:"Driger",symbol:"🐯",photo:"https://static.wikia.nocookie.net/beyblade/images/5/5c/Driger_S_Beyblade.jpg",color:"#f3c64c",accent:"#fff3ad",description:"Sharp, swift and unstoppable!",power:1.08,attack:"TIGER CLAW FURY",hint:"Three rapid claw strikes hit the rival in quick succession."},
- {name:"Draciel",symbol:"🐢",photo:"https://static.wikia.nocookie.net/beyblade/images/8/86/Draciel_S_Beyblade.jpg",color:"#50d5b1",accent:"#d4fff1",description:"A mighty defensive powerhouse!",power:1,attack:"AQUA SHIELD",hint:"Creates a protective water barrier that reduces collision damage."}
+ {name:"Cyber Dragoon",symbol:"🐉",photo:"./images/cyber-dragoon.jpg",color:"#a65cff",accent:"#42eaff",description:"The ultimate cyber warrior!",power:1.2,attack:"CYBER DRAGON BLAST",hint:"A powerful cyber shockwave damages and launches the rival."},
+ {name:"Dragoon",symbol:"🌪️",photo:"./images/dragoon.jpg",color:"#3e9dff",accent:"#a8e8ff",description:"A legendary wind-powered blader!",power:1.1,attack:"TORNADO ATTACK",hint:"A spinning wind vortex strikes repeatedly and pushes the rival away."},
+ {name:"Storm Pegasus",symbol:"🪽",photo:"./images/storm-pegasus.jpg",color:"#55d8ff",accent:"#ffffff",description:"Fast, fearless and full of energy!",power:1.15,attack:"METEOR DASH",hint:"A comet-powered dash gives Sonu a speed boost and slams the rival."},
+ {name:"Lightning L-Drago",symbol:"🐲",photo:"./images/lightning-l-drago.jpg",color:"#ff426f",accent:"#ffd65c",description:"A fierce dragon with explosive power!",power:1.2,attack:"DRAGON EMPEROR DRAIN",hint:"Steals rival energy and converts it into energy for Sonu."},
+ {name:"Dranzer",symbol:"🔥",photo:"./images/dranzer.jpg",color:"#ff684a",accent:"#ffe56a",description:"A fiery champion!",power:1.05,attack:"PHOENIX FLAME BURST",hint:"A blazing strike scorches the rival with damage over time."},
+ {name:"Driger",symbol:"🐯",photo:"./images/driger.jpg",color:"#f3c64c",accent:"#fff3ad",description:"Sharp, swift and unstoppable!",power:1.08,attack:"TIGER CLAW FURY",hint:"Three rapid claw strikes hit the rival in quick succession."},
+ {name:"Draciel",symbol:"🐢",photo:"./images/draciel.jpg",color:"#50d5b1",accent:"#d4fff1",description:"A mighty defensive powerhouse!",power:1,attack:"AQUA SHIELD",hint:"Creates a protective water barrier that reduces collision damage."}
 ];
 const beyImages=beyblades.map(b=>{
  const img=new Image();
- img.crossOrigin="anonymous";
  img.loaded=false;
  img.failed=false;
  img.onload=()=>{img.loaded=true};
@@ -365,3 +364,4 @@ function backToSelection(){running=false;cancelAnimationFrame(animationId);cance
 </script>
 </body>
 </html>
+```[cite: 1]
